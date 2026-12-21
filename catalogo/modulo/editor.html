@@ -781,6 +781,9 @@ const DataService = {
         <img id="previewProdutoNovo" src="" class="w-full h-full object-cover relative z-10" onerror="this.style.opacity='0'">
       </div>
       <input id="newImagem" class="input-dark" placeholder="Cole a URL ou link gs://" oninput="tratarInputImagem(this, 'previewProdutoNovo')">
+<label class="text-xs text-zinc-400 block mb-1 mt-3">Fotos adicionais (um link por linha, até 8)</label>
+      <textarea id="newFotos" class="input-dark" rows="3"></textarea>
+      <input type="file" accept="image/*" multiple class="text-xs text-zinc-400 mb-3" onchange="enviarFotos(this, 'newFotos')">
 
       <button onclick="salvarNovoProduto()"
               class="bg-[#caa85c] text-black px-4 py-3 rounded-xl w-full font-bold mt-4 hover:bg-opacity-90 transition-all">
@@ -840,6 +843,7 @@ const DataService = {
         price: preco, preco: preco,
         weight: peso, peso: peso,
         image: img, imagem: img,
+      fotos: lerFotos('newFotos'),
         description: document.getElementById('newDescricao').value,
         descricao:   document.getElementById('newDescricao').value,
         dizeres:  listaDizeres,  sayings:  listaDizeres,
@@ -1054,6 +1058,9 @@ const DataService = {
         <img id="previewProduto" src="${escapeHtml(tratarConversaoImagem(DataService.getImage(p)))}" class="w-full h-full object-cover relative z-10" onerror="this.style.opacity='0'">
       </div>
       <input id="editImagem" class="input-dark" value="${escapeHtml(DataService.getImage(p))}" oninput="tratarInputImagem(this, 'previewProduto')">
+<label class="text-xs text-zinc-400 block mb-1 mt-3">Fotos adicionais (um link por linha, até 8)</label>
+      <textarea id="editFotos" class="input-dark" rows="3">${escapeHtml(Object.values(p.fotos || {}).join('\n'))}</textarea>
+      <input type="file" accept="image/*" multiple class="text-xs text-zinc-400 mb-3" onchange="enviarFotos(this, 'editFotos')">
 
       <label class="text-xs text-zinc-400 block mb-1">Status</label>
       <div class="flex items-center gap-3 p-3 bg-zinc-900/50 border border-zinc-800 rounded-xl mb-3">
@@ -1087,7 +1094,24 @@ const DataService = {
     });
   }
 
-  async function salvarProduto(id) {
+  function lerFotos(id) {
+  return (document.getElementById(id)?.value || '').split('\n').map(v => v.trim()).filter(Boolean).slice(0, 8);
+}
+async function enviarFotos(input, id) {
+  const campo = document.getElementById(id);
+  input.disabled = true;
+  try {
+    for (const arquivo of [...input.files].slice(0, 8 - lerFotos(id).length)) {
+      const ref = firebase.storage().ref(`produtos/fotos/${Date.now()}-${arquivo.name.replace(/[^\w.-]/g, '_')}`);
+      await ref.put(arquivo);
+      campo.value = [...lerFotos(id), await ref.getDownloadURL()].join('\n');
+    }
+    alert('Fotos enviadas. Clique em salvar o produto.');
+  } catch (e) { alert('Não foi possível enviar: ' + e.message); }
+  input.disabled = false; input.value = '';
+}
+
+async function salvarProduto(id) {
     try {
       const nomeVal = document.getElementById('editNome').value;
       const img    = document.getElementById('editImagem').value.trim();
@@ -1130,6 +1154,7 @@ const DataService = {
         price: preco, preco: preco,
         weight: peso, peso: peso,
         image: img, imagem: img,
+      fotos: lerFotos('editFotos'),
         description: document.getElementById('editDescricao').value,
         descricao:   document.getElementById('editDescricao').value,
         dizeres:  listaDizeres,  sayings:  listaDizeres,
@@ -1440,5 +1465,5 @@ const DataService = {
   window.adicionarTagInput     = adicionarTagInput;
   window.importarVariacoes     = importarVariacoes;
   </script>
-</body>
+<a href="gerador-pdf.html" target="_blank" style="position:fixed;right:14px;bottom:14px;z-index:40;background:#caa85c;color:#000;font-weight:700;font-size:13px;padding:11px 16px;border-radius:30px">📄 Gerar catálogo PDF</a><script>setTimeout(() => document.querySelector(`.tab-btn[data-tab="${location.hash.slice(1)}"]`)?.click(), 900);</script><script src="js/painel-voltar.js"></script></body>
 </html>

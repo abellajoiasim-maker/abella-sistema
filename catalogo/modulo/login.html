@@ -113,7 +113,7 @@
                 await window.auth.signInWithEmailAndPassword(email, senha);
 
                 const params = new URLSearchParams(window.location.search);
-                const destino = params.get('redirect') || 'editor.html';
+                const destino = params.get('redirect') || 'index.html';
                 window.location.href = destino;
 
             } catch (error) {
@@ -130,7 +130,7 @@
             window.auth.onAuthStateChanged((user) => {
                 if (user) {
                     const params = new URLSearchParams(window.location.search);
-                    window.location.href = params.get('redirect') || 'editor.html';
+                    window.location.href = params.get('redirect') || 'index.html';
                 }
             });
         });
