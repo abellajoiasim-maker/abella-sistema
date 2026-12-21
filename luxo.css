@@ -1,0 +1,18 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap');
+:root{--font-heading:'Cinzel',serif!important;--font-body:'Jost',sans-serif!important;--ouro:linear-gradient(135deg,#8a6a2f,#f6e3a8 25%,#b28a4b 50%,#fff1c4 70%,#8a6a2f)}
+body{font-family:'Jost',sans-serif!important}
+h1,h2{font-family:'Cinzel',serif!important;font-weight:500!important;letter-spacing:.03em!important;text-transform:none}
+h3,.title,.brand-name,.cat-grid span{font-family:'Cinzel',serif!important;letter-spacing:.04em}
+h1 em,h2 em{font-family:'Cormorant Garamond',serif;font-style:italic;color:#a67c34;font-size:1.12em}
+.eyebrow{font-family:'Cinzel',serif!important;letter-spacing:.28em!important;color:#a67c34}
+.sec-head h2::after{content:'◆';display:block;margin-top:8px;font-size:11px;color:#b28a4b;text-shadow:-28px 0 0 #b28a4b55,28px 0 0 #b28a4b55}
+/* moldura dourada com filete interno */
+.box,.cat-grid a,.aurora-card,.promo-card,.promo-grid>a,.promo-row a{position:relative;border:3px solid transparent!important;border-radius:4px!important;background:linear-gradient(var(--fundo,#fffdf8),var(--fundo,#fffdf8)) padding-box,var(--ouro) border-box!important;box-shadow:0 14px 34px #5a431824;transition:transform .35s,box-shadow .35s}
+.box::after,.cat-grid a::after,.aurora-card::after,.promo-card::after,.promo-grid>a::after{content:'';position:absolute;inset:6px;border:1px solid #c9a35b99;pointer-events:none;z-index:2}
+.box{padding:34px 26px!important}
+.aurora-card{padding:9px!important}
+.cat-grid{gap:20px}
+@media(hover:hover){.box:hover,.cat-grid a:hover,.aurora-card:hover,.promo-card:hover{transform:translateY(-5px);box-shadow:0 24px 50px #5a431840}}
+#categorias+.sec .box h3{font-size:36px;color:#a67c34}
+@media(max-width:600px){.cat-grid{gap:12px}.box::after,.cat-grid a::after,.aurora-card::after{inset:4px}.aurora-card{padding:6px!important}}
+@media print{.aurora-card,.box{box-shadow:none}}
