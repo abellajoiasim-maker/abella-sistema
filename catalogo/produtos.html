@@ -110,17 +110,12 @@
     <link rel="icon" href="https://cdn.jsdelivr.net/gh/abellajoiasim-maker/abella-joias-cdn@main/home/logo.webp" type="image/webp">
     <meta name="theme-color" content="#111111">
     <meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/abellajoiasim-maker/abella-joias-cdn@main/home/og-catalogo.jpg">
-</head>
+<link rel="stylesheet" href="components/menu-abella.css"></head>
 <body>
 
     <div class="aurora-header">
         <div class="bar aurora-container">
-            <nav class="nav-links">
-                <a href="index.html">Home</a>
-                <a href="produtos.html?lancamentos=1">Lançamentos</a>
-                <a href="./galvanicas.html">Galvânicas</a>
-                <a href="produtos.html?modo=rapida">Compra rápida</a>
-            </nav>
+            <nav class="nav-links"><a data-modo="completa" href="index.html#categorias">Compra completa</a><a data-modo="rapida" href="produtos.html?modo=rapida">Compra rápida</a></nav>
             <div class="brand">
                 <div class="brand-logo" id="abellaLogoContainer">
                     <span id="abellaLogoFallback" style="font-family:var(--font-heading); font-weight:600;">A</span>
@@ -235,9 +230,9 @@
     <script src="./js/utils/seoAltGenerator.js"></script>
 
     <script src="components/modal.js"></script>
-    <script src="engine/render.js"></script>
+    <script src="js/fotos.js"></script><script src="engine/render.js"></script>
     <script src="engine/animations.js"></script>
-    <script src="engine/mobile-nav.js"></script>
+    
 
     <script>
         let produtosDaPagina = [];
@@ -486,8 +481,9 @@
     const bodyHTML = `
         <div class="produto-modal-grid">
             <div class="media" style="border-radius:var(--radius-md); overflow:hidden; aspect-ratio:1/1; border: 1px solid var(--color-border);">
-                <img src="${imagemProduto}" alt="${produto.nome || produto.title}" style="width:100%;height:100%;object-fit:cover;">
+                <img id="modalFoto" src="${imagemProduto}" alt="${produto.nome || produto.title}" style="width:100%;height:100%;object-fit:cover;">
             </div>
+            ${window.miniaturasAbella ? window.miniaturasAbella(produto) : ''}
             <div class="produto-modal-info">
                 <p class="aurora-price" id="modalPrecoDinamico" style="font-size:28px;">${precoFmt}</p>
                 <p id="modalPesoDinamico" style="font-size:13px; color:var(--color-secondary);">${produto.peso ? `Peso: ${produto.peso}g` : ''}</p>
@@ -1156,5 +1152,5 @@
         });
     </script>
     <script src="./js/compra-rapida.js"></script>
-</body>
+<script src="js/menu-abella.js"></script></body>
 </html>

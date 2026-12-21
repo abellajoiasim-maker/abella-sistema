@@ -61,7 +61,7 @@
 
     <link rel="stylesheet" href="components/index.css">
     <script src="./js/theme/theme-manager.js"></script>
-    <script src="engine/render.js"></script>
+    <script src="js/fotos.js"></script><script src="engine/render.js"></script>
 
     <style>
         /* ===== Ornamento / assinatura visual ===== */
@@ -251,7 +251,7 @@
     <meta name="twitter:title" content="Galvânicas Parceiras em Limeira-SP | Abella Joias">
     <meta name="twitter:description" content="Opções parceiras para banho e folheação de joias no bruto em Limeira-SP.">
     <meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/abellajoiasim-maker/abella-joias-cdn@main/home/og-catalogo.jpg">
-</head>
+<link rel="stylesheet" href="components/menu-abella.css"></head>
 <body>
 
     <div id="promo-banner" class="hidden" style="background: var(--color-text); text-align:center; padding: var(--space-3) var(--space-4);">
@@ -260,10 +260,7 @@
 
     <div class="aurora-header">
         <div class="bar aurora-container">
-            <nav class="nav-links">
-                <a href="index.html">Home</a>
-                <a href="./galvanicas.html">Galvânicas</a>
-            </nav>
+            <nav class="nav-links"><a data-modo="completa" href="index.html#categorias">Compra completa</a><a data-modo="rapida" href="produtos.html?modo=rapida">Compra rápida</a></nav>
             <div class="brand">
                 <div class="brand-logo" id="abellaLogoContainer">
                     <span id="abellaLogoFallback" style="font-family:var(--font-heading); font-weight:600;">A</span>
@@ -469,5 +466,5 @@
             await carregarGalvanicas();
         });
     </script>
-</body>
+<script src="js/menu-abella.js"></script></body>
 </html>

@@ -236,20 +236,14 @@
             font-size:13px;
         }
     </style>
-</head>
+<link rel="stylesheet" href="components/menu-abella.css"></head>
 <body>
 
     <!-- Header Principal -->
     <div class="aurora-header">
         <div class="util-bar">Abella Joias • Catálogo Premium</div>
         <div class="bar aurora-container">
-            <nav class="nav-links">
-                <a href="#promocoes">Promoções</a>
-                <a href="produtos.html?lancamentos=1">Lançamentos</a>
-                <a href="#categorias">Coleções</a>
-                <a href="produtos.html?modo=rapida">Compra rápida</a>
-                <a href="./galvanicas.html">Galvânicas</a>
-            </nav>
+            <nav class="nav-links"><a data-modo="completa" href="index.html#categorias">Compra completa</a><a data-modo="rapida" href="produtos.html?modo=rapida">Compra rápida</a></nav>
             <div class="brand">
                 <div class="brand-logo" id="abellaLogoContainer">
                     <span id="abellaLogoFallback" style="font-family:var(--font-heading); font-weight:600;">A</span>
@@ -415,9 +409,9 @@
     <script src="./js/utils/seoAltGenerator.js"></script>
 
     <script src="components/modal.js"></script>
-    <script src="engine/render.js"></script>
+    <script src="js/fotos.js"></script><script src="engine/render.js"></script>
     <script src="engine/animations.js"></script>
-    <script src="engine/mobile-nav.js"></script>
+    
 
     <script>
         // Converte gs://bucket/caminho em URL https pública (fallback caso image-helper.js não converta)
@@ -772,5 +766,5 @@
             }
         });
     </script>
-<a href="../" style="position:fixed;left:12px;bottom:90px;z-index:999;background:#222;color:#fff;padding:9px 13px;border-radius:30px;font-size:12px">← Início</a></body>
+<script src="js/menu-abella.js"></script></body>
 </html>

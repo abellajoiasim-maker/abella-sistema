@@ -51,15 +51,12 @@
         .cart-promo-alert .promo-progress > span{ display:block; height:100%; width:0; border-radius:inherit; background:var(--color-primary); transition:width .25s ease; }
     </style>
     <link rel="icon" href="https://cdn.jsdelivr.net/gh/abellajoiasim-maker/abella-joias-cdn@main/home/logo.webp" type="image/webp">
-</head>
+<link rel="stylesheet" href="components/menu-abella.css"></head>
 <body>
 
     <div class="aurora-header">
         <div class="bar aurora-container">
-            <nav class="nav-links">
-                <a href="index.html">Home</a>
-                <a href="./galvanicas.html">Galvânicas</a>
-            </nav>
+            <nav class="nav-links"><a data-modo="completa" href="index.html#categorias">Compra completa</a><a data-modo="rapida" href="produtos.html?modo=rapida">Compra rápida</a></nav>
             <div class="brand">
                 <div class="brand-logo" id="abellaLogoContainer">
                     <span id="abellaLogoFallback" style="font-family:var(--font-heading); font-weight:600;">A</span>
@@ -170,9 +167,9 @@
     <script src="./js/services/carrinhoService.js"></script>
     <script src="./js/utils/image-helper.js"></script>
 
-    <script src="engine/render.js"></script>
+    <script src="js/fotos.js"></script><script src="engine/render.js"></script>
     <script src="engine/animations.js"></script>
-    <script src="engine/mobile-nav.js"></script>
+    
 
     <script>
         function formatarMoeda(valor) {
@@ -755,5 +752,5 @@
             });
         });
     </script>
-</body>
+<script src="js/menu-abella.js"></script></body>
 </html>
