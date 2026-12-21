@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <script src="./js/analytics.js"></script>
+    <title>Categorias de Joias no Atacado | Abella Joias</title>
+    <meta name="description" content="Explore categorias e subcategorias de joias no bruto para revenda. Veja coleções da Abella Joias, direto de fábrica em Limeira-SP.">
+    <meta name="keywords" content="categorias de joias no bruto, subcategorias de joias, joias para revenda, atacado Limeira-SP, Abella Joias">
+    <meta name="robots" content="index,follow">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Abella Joias">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Categorias de Joias no Atacado | Abella Joias">
+    <meta property="og:description" content="Explore coleções de joias no bruto para revenda, direto de fábrica em Limeira-SP.">
+    <meta property="og:url" content="https://catalogo.abellajoias.com.br/subcategorias.html">
+    <meta property="og:image" content="https://cdn.jsdelivr.net/gh/abellajoiasim-maker/abella-joias-cdn@main/home/og-catalogo.jpg">
+    <meta property="og:image:alt" content="Coleções de joias no atacado da Abella Joias">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Categorias de Joias no Atacado | Abella Joias">
+    <meta name="twitter:description" content="Explore coleções de joias no bruto para revenda, direto de fábrica em Limeira-SP.">
+    <meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/abellajoiasim-maker/abella-joias-cdn@main/home/og-catalogo.jpg">
+    <link rel="canonical" href="https://catalogo.abellajoias.com.br/subcategorias.html">
+
+    <!-- SEO IQ200 — correção imediata do canonical, ainda no <head>, sem depender
+         do Firebase nem do script em /modulo/js/ (que fica bloqueado por robots.txt
+         para crawlers que não respeitem a exceção acima). Reflete a URL real assim
+         que o HTML chega, então o Googlebot já vê o canonical certo no primeiro crawl. -->
+    <script>
+    (function () {
+        try {
+            var params = new URLSearchParams(window.location.search);
+            var categoria = params.get('categoria');
+            if (categoria) {
+                var url = 'https://catalogo.abellajoias.com.br' + window.location.pathname + '?categoria=' + encodeURIComponent(categoria);
+                var link = document.querySelector('link[rel="canonical"]');
+                if (link) link.setAttribute('href', url);
+                var ogUrl = document.querySelector('meta[property="og:url"]');
+                if (ogUrl) ogUrl.setAttribute('content', url);
+            }
+        } catch (e) { /* silencioso: não deve travar a página por causa de SEO */ }
+    })();
+    </script>
+    <script>
+    (function () {
+        try {
+            var params = new URLSearchParams(window.location.search);
+            if (!params.get('categoria') && !params.get('id')) {
+                var robots = document.querySelector('meta[name="robots"]');
+                if (robots) robots.setAttribute('content', 'noindex,follow');
+            }
+        } catch (e) { /* falha de SEO não deve interromper a página */ }
+    })();
+    </script>
+
+    <script>window.AURORA_FALLBACK_IMAGE = 'https://cdn.jsdelivr.net/gh/abellajoiasim-maker/abella-joias-cdn@main/settings/placeholder.webp';</script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+
+    <link rel="stylesheet" href="components/index.css">
+    <script src="./js/theme/theme-manager.js"></script>
+    <style>
+        .cat-hero-copy{
+            position: relative; text-align:center; overflow:hidden;
+            padding: var(--space-7) var(--space-5) var(--space-5); max-width:640px; margin:0 auto;
+        }
+        .cat-hero-copy::before{
+            content:''; position:absolute; top:50%; left:50%; width:420px; height:420px;
+            background: radial-gradient(circle, rgba(var(--color-primary-rgb),.12) 0%, rgba(var(--color-primary-rgb),0) 70%);
+            transform: translate(-50%,-50%); z-index:-1; pointer-events:none;
+        }
+        .subcat-intent{
+            max-width:760px; margin:0 auto var(--space-7); padding:var(--space-5) var(--space-6);
+            border-top:1px solid var(--color-border); border-bottom:1px solid var(--color-border);
+            text-align:center; color:var(--color-secondary); font-size:13px; line-height:1.75;
+        }
+        .subcat-intent strong{ color:var(--color-text); font-weight:600; }
+        .subcat-search{
+            display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:stretch; gap:10px;
+            width:min(100%,680px); margin:var(--space-4) auto var(--space-5);
+        }
+        .subcat-search-field{position:relative;min-width:0;}
+        .subcat-search-field input{width:100%;min-height:50px;padding-left:46px!important;}
+        .subcat-search-icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--color-secondary);}
+        .subcat-search-button{
+            min-width:112px; min-height:50px; padding:10px 20px; border:1px solid var(--color-primary);
+            border-radius:var(--radius-md); color:#17130d; background:var(--color-primary,#d7b56d);
+            font:inherit; font-weight:700; cursor:pointer;
+        }
+        .subcat-search-button:focus-visible,.subcat-search-field input:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px;}
+        @media(max-width:900px){
+            .cat-hero-copy{padding-top:var(--space-6);padding-bottom:var(--space-4);}
+            .subcat-intent{margin-bottom:var(--space-5);}
+        }
+        @media(max-width:600px){
+            .subcat-search{width:100%;gap:8px;margin:var(--space-3) auto var(--space-4);}
+            .subcat-search-field input{min-height:48px;padding-left:40px!important;font-size:14px;}
+            .subcat-search-icon{left:12px;}
+            .subcat-search-button{min-width:88px;min-height:48px;padding:9px 12px;font-size:14px;}
+            .subcat-intent{padding:var(--space-4) var(--space-3);font-size:12px;line-height:1.55;}
+        }
+    </style>
+    <link rel="icon" href="https://cdn.jsdelivr.net/gh/abellajoiasim-maker/abella-joias-cdn@main/home/logo.webp" type="image/webp">
+    <meta name="theme-color" content="#111111">
+    <meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/abellajoiasim-maker/abella-joias-cdn@main/home/og-catalogo.jpg">
+</head>
+<body>
+
+    <div class="aurora-header">
+        <div class="bar aurora-container">
+            <nav class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="produtos.html?lancamentos=1">Lançamentos</a>
+                <a href="./galvanicas.html">Galvânicas</a>
+            </nav>
+            <div class="brand">
+                <div class="brand-logo" id="abellaLogoContainer">
+                    <span id="abellaLogoFallback" style="font-family:var(--font-heading); font-weight:600;">A</span>
+                    <img id="abellaLogoImg" src="" alt="Abella Joias" style="width:100%;height:100%;object-fit:contain;display:none;">
+                </div>
+                <div><p class="brand-name">Abella</p></div>
+            </div>
+            <div class="actions">
+                <a href="carrinho.html" class="cart-btn"><span id="cart-count">0</span></a>
+            </div>
+        </div>
+    </div>
+
+    <main class="aurora-container">
+
+        <div id="breadcrumb-slot"></div>
+
+        <section class="cat-hero-copy" data-aurora-reveal>
+            <p style="font-size:11px; letter-spacing:.25em; text-transform:uppercase; color:var(--color-primary-hover); margin-bottom:var(--space-2);">Coleção</p>
+            <h1 id="categoriaNome" style="font-size:clamp(28px,5vw,48px);">Coleções de Joias no Atacado</h1>
+            <p id="categoriaDescricao" style="font-size:13px; color:var(--color-secondary); margin-top:var(--space-3);">Escolha uma categoria para explorar subcategorias e encontrar joias no bruto para revenda.</p>
+        </section>
+
+        <form id="subcategoriaBuscaForm" class="subcat-search" role="search" aria-label="Buscar produtos nesta coleção">
+            <div class="subcat-search-field">
+                <input type="search" id="subcategoriaBusca" class="aurora-input" placeholder="Buscar por nome ou SKU..." aria-label="Buscar produto por nome ou SKU" required>
+                <span class="subcat-search-icon" aria-hidden="true">🔎</span>
+            </div>
+            <button type="submit" class="subcat-search-button">Buscar</button>
+        </form>
+
+        <div class="subcat-intent" id="subcategoriaIntento" aria-live="polite">
+            Escolha uma subcategoria para visualizar a <strong>vitrine ambientada</strong>, conferir os modelos disponíveis e avançar diretamente para o pedido.
+        </div>
+
+        <section class="aurora-section">
+            <div id="loading" style="text-align:center; padding: var(--space-6) 0;">
+                <p style="color:var(--color-primary-hover); font-weight:600;">⏳ Carregando subcategorias...</p>
+            </div>
+
+            <div style="text-align:center; margin-bottom: var(--space-7);">
+                <h2 style="font-size: clamp(22px,3.5vw,36px);">Selecione uma Subcategoria</h2>
+            </div>
+
+            <div id="grid-subcategorias" class="aurora-grid"></div>
+
+            <div id="no-result" class="hidden" style="grid-column:1/-1; text-align:center; padding: var(--space-8) 0;">
+                <p style="font-size:14px; color:var(--color-secondary);">Nenhuma subcategoria disponível.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="aurora-footer">
+        <div class="aurora-container">
+            <div class="bottom">
+                <span>© Abella Joias — atacado de joias no bruto</span>
+                <a href="index.html" style="color:var(--color-secondary);">← Voltar para a Home</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="./js/firebase/firebase-config.js"></script>
+    <script src="./js/utils/money.js"></script>
+    <script src="./js/utils/peso.js"></script>
+    <script src="./js/utils/storage.js"></script>
+    <script src="./js/services/carrinhoService.js"></script>
+    <script src="./js/utils/image-helper.js"></script>
+    
+    <script src="engine/render.js"></script>
+    <script src="engine/animations.js"></script>
+    <script src="engine/mobile-nav.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const grid = document.getElementById('grid-subcategorias');
+            const loading = document.getElementById('loading');
+            const noResult = document.getElementById('no-result');
+            const buscaForm = document.getElementById('subcategoriaBuscaForm');
+            const buscaInput = document.getElementById('subcategoriaBusca');
+
+            const cartEl = document.getElementById('cart-count');
+            if (cartEl && window.carrinhoService) cartEl.innerText = carrinhoService.obterContagem();
+
+            // Logo do cabeçalho — mesma lógica já usada em index.html e
+            // checkout.html. Roda separado do restante (não bloqueia a busca
+            // da categoria) e nunca derruba a página se falhar.
+            if (typeof db !== 'undefined') {
+                db.ref('abella/settings').once('value').then(snap => {
+                    if (!snap || !snap.exists()) return;
+                    const cfg = snap.val();
+                    const logoUrlReal = cfg.logoUrl || cfg.logo;
+                    if (!logoUrlReal) return;
+                    const logoImg = document.getElementById('abellaLogoImg');
+                    const logoFallback = document.getElementById('abellaLogoFallback');
+                    if (logoImg) {
+                        logoImg.src = typeof resolverImagemFirebase !== 'undefined' ? resolverImagemFirebase(logoUrlReal) : logoUrlReal;
+                        logoImg.style.display = 'block';
+                        if (logoFallback) logoFallback.style.display = 'none';
+                    }
+                }).catch(() => {});
+            }
+
+            const params = new URLSearchParams(window.location.search);
+            const categoriaSlug = (params.get('categoria') || params.get('id') || '').toString().trim();
+
+            if (buscaForm && buscaInput) {
+                buscaForm.addEventListener('submit', event => {
+                    event.preventDefault();
+                    const termo = buscaInput.value.trim();
+                    if (!termo || !categoriaSlug) return;
+                    const destino = new URL('produtos.html', window.location.href);
+                    destino.searchParams.set('categoria', categoriaSlug);
+                    destino.searchParams.set('busca', termo);
+                    window.location.href = destino.toString();
+                });
+            }
+
+            if (!categoriaSlug) {
+                if (loading) loading.innerHTML = `<p style="color:var(--color-danger);font-size:13px;">⚠️ Categoria não informada na URL.</p>`;
+                return;
+            }
+
+            if (typeof db === 'undefined') {
+                if (loading) loading.innerHTML = `<p style="color:var(--color-danger);font-size:13px;">⚠️ Conexão com o banco de dados não configurada.</p>`;
+                return;
+            }
+
+            try {
+                const snapCategories = await db.ref('abella/categories').once('value');
+                let categoriaAtual = null;
+
+                if (snapCategories.exists()) {
+                    const dados = snapCategories.val();
+                    const encontrada = Object.entries(dados).find(([itemSlug, val]) => {
+                        const chaveComparar = val && val.slug ? val.slug : itemSlug;
+                        return String(chaveComparar).toLowerCase() === String(categoriaSlug).toLowerCase();
+                    });
+                    if (encontrada) categoriaAtual = encontrada[1];
+                }
+
+                if (!categoriaAtual || categoriaAtual.paused === true) {
+                    const robotsMeta = document.querySelector('meta[name="robots"]');
+                    if (robotsMeta) robotsMeta.setAttribute('content', 'noindex,follow');
+                    if (loading) loading.classList.add('hidden');
+                    document.getElementById('categoriaNome').innerText = 'Coleção Especial';
+                    if (noResult) noResult.classList.remove('hidden');
+                    return;
+                }
+
+                const nomeCategoria = categoriaAtual.nome || categoriaAtual.name
+                    || categoriaSlug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+                document.title = `${nomeCategoria} • Subcategorias • Abella Joias`;
+                document.getElementById('categoriaNome').innerText = nomeCategoria;
+                const descricaoCategoria = categoriaAtual.descricao || categoriaAtual.description || `Explore a coleção completa de ${nomeCategoria}.`;
+                document.getElementById('categoriaDescricao').innerText = descricaoCategoria;
+                const intento = document.getElementById('subcategoriaIntento');
+                if (intento) intento.innerHTML = `Escolha uma subcategoria de <strong>${nomeCategoria}</strong> para visualizar a vitrine ambientada, conferir os modelos disponíveis e avançar diretamente para o pedido.`;
+
+                // SEO IQ200 — meta description, canonical, OG e BreadcrumbList dinâmicos por categoria
+                (function seoDinamicoCategoria() {
+                    const setMeta = (attr, val, content) => {
+                        let el = document.querySelector(`meta[${attr}="${val}"]`);
+                        if (!el) { el = document.createElement('meta'); el.setAttribute(attr, val); document.head.appendChild(el); }
+                        el.setAttribute('content', content);
+                    };
+                    const setLink = (rel, href) => {
+                        let el = document.querySelector(`link[rel="${rel}"]`);
+                        if (!el) { el = document.createElement('link'); el.setAttribute('rel', rel); document.head.appendChild(el); }
+                        el.setAttribute('href', href);
+                    };
+
+                    const descSeo = `${descricaoCategoria} Modelos de ${nomeCategoria} no atacado, direto de fábrica em Limeira-SP. Abella Joias.`.slice(0, 158);
+                    const canonicalUrl = `https://catalogo.abellajoias.com.br${window.location.pathname}?categoria=${encodeURIComponent(categoriaSlug)}`;
+                    const imagemSeo = (categoriaAtual.imagem || categoriaAtual.image || categoriaAtual.cover || categoriaAtual.banner) || window.AURORA_FALLBACK_IMAGE;
+
+                    setMeta('name', 'description', descSeo);
+                    setMeta('name', 'robots', 'index, follow');
+                    setLink('canonical', canonicalUrl);
+
+                    setMeta('property', 'og:title', document.title);
+                    setMeta('property', 'og:description', descSeo);
+                    setMeta('property', 'og:image', imagemSeo);
+                    setMeta('property', 'og:url', canonicalUrl);
+                    setMeta('property', 'og:type', 'website');
+                    setMeta('name', 'twitter:card', 'summary_large_image');
+                    setMeta('name', 'twitter:title', document.title);
+                    setMeta('name', 'twitter:description', descSeo);
+                    setMeta('name', 'twitter:image', imagemSeo);
+
+                    const breadcrumbSchema = {
+                        "@context": "https://schema.org",
+                        "@type": "BreadcrumbList",
+                        "itemListElement": [
+                            { "@type": "ListItem", "position": 1, "name": "Home", "item": 'https://catalogo.abellajoias.com.br/' },
+                            { "@type": "ListItem", "position": 2, "name": nomeCategoria }
+                        ]
+                    };
+                    let scriptTag = document.getElementById('iq200-categoria-schema');
+                    if (!scriptTag) {
+                        scriptTag = document.createElement('script');
+                        scriptTag.id = 'iq200-categoria-schema';
+                        scriptTag.type = 'application/ld+json';
+                        document.head.appendChild(scriptTag);
+                    }
+                    scriptTag.textContent = JSON.stringify(breadcrumbSchema);
+                })();
+
+                document.getElementById('breadcrumb-slot').innerHTML = AuroraRender.breadcrumb([
+                    { label: 'Home', href: 'index.html' },
+                    { label: nomeCategoria }
+                ]);
+
+                const subcategoriasObj = categoriaAtual.subcategories || categoriaAtual.subcategorias || {};
+                const listaSubcategorias = Object.entries(subcategoriasObj).filter(([_, sub]) => sub && sub.paused !== true);
+
+                if (loading) loading.classList.add('hidden');
+
+                if (listaSubcategorias.length === 0) {
+                    const robotsMeta = document.querySelector('meta[name="robots"]');
+                    if (robotsMeta) robotsMeta.setAttribute('content', 'noindex,follow');
+                    // Mesmo comportamento do subcategorias.html real: pula direto pra produtos
+                    window.location.href = `produtos.html?categoria=${encodeURIComponent(categoriaSlug)}`;
+                    return;
+                }
+
+                grid.innerHTML = listaSubcategorias.map(([subSlug, subData]) => {
+                    const html = AuroraRender.subcategoryCard(subSlug, subData, categoriaSlug, categoriaAtual.imagem || categoriaAtual.image || categoriaAtual.cover || categoriaAtual.banner);
+                    return `<div class="col-3" data-aurora-reveal>${html}</div>`;
+                }).join('');
+
+                if (window.AuroraAnimations) AuroraAnimations.initReveal();
+
+            } catch (error) {
+                console.error('Erro ao processar subcategorias:', error);
+                if (loading) {
+                    loading.classList.remove('hidden');
+                    loading.innerHTML = `<p style="color:var(--color-danger);font-size:13px;">⚠️ Erro técnico ao carregar subcategorias.</p>`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

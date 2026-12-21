@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <script src="./js/analytics.js"></script>
+    <title>Finalizar Pedido • Abella Joias</title>
+    <meta name="description" content="Finalize seu pedido de joias no bruto com a Abella Joias.">
+    <meta name="robots" content="noindex, nofollow">
+
+    <script>window.AURORA_FALLBACK_IMAGE = 'https://cdn.jsdelivr.net/gh/abellajoiasim-maker/abella-joias-cdn@main/settings/placeholder.webp';</script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+
+    <link rel="stylesheet" href="components/index.css">
+    <script src="./js/theme/theme-manager.js"></script>
+    <style>
+        .cart-line{ display:flex; align-items:center; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
+        .cart-line img{ width:48px; height:48px; border-radius: var(--radius-sm); object-fit:cover; }
+        .summary-row{ display:flex; justify-content:space-between; font-size:13px; padding-block: var(--space-2); color: var(--color-secondary); }
+        .summary-total{ display:flex; justify-content:space-between; font-family: var(--font-heading); font-size:22px; padding-top: var(--space-4); margin-top: var(--space-3); border-top: 1px solid var(--color-border); }
+        .payment-option{
+            border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-4);
+            cursor: pointer; display:flex; align-items:center; justify-content:space-between;
+            transition: border-color var(--duration-fast) var(--ease);
+        }
+        .payment-option:has(input:checked){ border-color: var(--color-primary); background: var(--color-primary-tint, rgba(var(--color-primary-rgb),.06)); }
+
+        #print-checkout-a4{ display:none; }
+        @media print{
+            /* Esconde só os filhos diretos do <body>; os elementos DENTRO do romaneio mantêm o
+               display próprio (grid de duas colunas, linhas de desconto ocultas, etc.). O antigo
+               "display: revert !important" em todos os descendentes quebrava as colunas e fazia
+               aparecer linhas de desconto vazias no papel. */
+            body > *:not(#print-checkout-a4){ display: none !important; }
+            #print-checkout-a4{
+                display: block !important;
+                position: static !important;
+                width: 100%; padding: 0; color:#000; background:#fff;
+            }
+            @page { size: A4; margin: 12mm; }
+            #print-checkout-a4 .print-oculto{ display: none !important; }
+            #print-checkout-a4 table{ width:100%; border-collapse:collapse; font-size:10px; }
+            #print-checkout-a4 thead{ display: table-header-group; }
+            #print-checkout-a4 tr{ page-break-inside: avoid; break-inside: avoid; }
+            #print-checkout-a4 th, #print-checkout-a4 td{ border:1px solid #999; padding:4px 6px; }
+            #print-checkout-a4 th{ background:#eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+    <link rel="icon" href="https://cdn.jsdelivr.net/gh/abellajoiasim-maker/abella-joias-cdn@main/home/logo.webp" type="image/webp">
+</head>
+<body>
+
+    <div class="aurora-header">
+        <div class="bar aurora-container">
+            <nav class="nav-links"><a href="index.html">Home</a></nav>
+            <div class="brand">
+                <div class="brand-logo" id="abellaLogoContainer">
+                    <span id="abellaLogoFallback" style="font-family:var(--font-heading); font-weight:600;">A</span>
+                    <img id="abellaLogoImg" src="" alt="Abella Joias" style="width:100%;height:100%;object-fit:contain;display:none;">
+                </div>
+                <div><p class="brand-name" id="nomeLojaHeader">Abella</p></div>
+            </div>
+            <div class="actions">
+                <a href="carrinho.html" class="aurora-btn aurora-btn--ghost aurora-btn--sm">← Sacola</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="banner" class="hidden" style="background:var(--color-text); text-align:center; padding-block: var(--space-3);">
+        <p id="bannerTexto" style="color: var(--color-primary); font-weight:700; text-transform:uppercase; letter-spacing:.2em; font-size:12px;"></p>
+    </div>
+
+    <main class="aurora-container">
+        <div id="breadcrumb-slot"></div>
+
+        <div class="aurora-grid" style="margin-top: var(--space-5);">
+
+            <div class="col-7">
+                <section class="aurora-card" style="cursor:default; padding: var(--space-6); margin-bottom: var(--space-5); box-shadow:none; border:1px solid var(--color-border);">
+                    <h2 style="font-family:var(--font-heading); font-size:20px; margin-bottom: var(--space-5); padding-bottom: var(--space-4); border-bottom:1px solid var(--color-border);">Dados do Cliente</h2>
+                    <div class="aurora-grid">
+                        <div class="col-12">
+                            <div class="aurora-field">
+                                <label class="aurora-label">Nome Completo *</label>
+                                <input type="text" id="cli-nome" class="aurora-input" placeholder="Ex: João Silva">
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="aurora-field">
+                                <label class="aurora-label">WhatsApp *</label>
+                                <input type="text" id="cli-whats" class="aurora-input" placeholder="(19) 99999-9999">
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="aurora-field">
+                                <label class="aurora-label">Cidade do Cliente *</label>
+                                <input type="text" id="cli-cidade" class="aurora-input" placeholder="Ex: Limeira - SP">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="aurora-card" style="cursor:default; padding: var(--space-6); margin-bottom: var(--space-5); box-shadow:none; border:1px solid var(--color-border);">
+                    <h2 style="font-family:var(--font-heading); font-size:20px; margin-bottom: var(--space-5); padding-bottom: var(--space-4); border-bottom:1px solid var(--color-border);">Entrega</h2>
+                    <div class="aurora-grid">
+                        <div class="col-12">
+                            <div class="aurora-field">
+                                <label class="aurora-label">Nome do Local de Entrega *</label>
+                                <input type="text" id="ent-local" class="aurora-input" placeholder="Ex: Loja Centro Limeira">
+                            </div>
+                        </div>
+                        <div class="col-8">
+                            <div class="aurora-field">
+                                <label class="aurora-label">Rua *</label>
+                                <input type="text" id="ent-rua" class="aurora-input" placeholder="Ex: Rua Boa Morte">
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="aurora-field">
+                                <label class="aurora-label">Nº *</label>
+                                <input type="text" id="ent-numero" class="aurora-input" placeholder="150">
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="aurora-field">
+                                <label class="aurora-label">Bairro *</label>
+                                <input type="text" id="ent-bairro" class="aurora-input" placeholder="Centro">
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="aurora-field">
+                                <label class="aurora-label">Cidade *</label>
+                                <input type="text" id="ent-cidade" class="aurora-input" placeholder="Limeira">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="aurora-card" style="cursor:default; padding: var(--space-6); box-shadow:none; border:1px solid var(--color-border);">
+                    <h2 style="font-family:var(--font-heading); font-size:20px; margin-bottom: var(--space-5); padding-bottom: var(--space-4); border-bottom:1px solid var(--color-border);">Pagamento</h2>
+                    <div class="aurora-grid">
+                        <div class="col-6">
+                            <label class="payment-option">
+                                <div>
+                                    <p style="font-weight:700;">PIX</p>
+                                    <p id="labelDescontoPix" style="font-size:12px; color:var(--color-secondary); margin-top:var(--space-1);">5% de desconto</p>
+                                </div>
+                                <input type="radio" name="formaPagamento" value="PIX" checked onchange="atualizarResumoAurora()">
+                            </label>
+                        </div>
+                        <div class="col-6">
+                            <label class="payment-option">
+                                <div>
+                                    <p style="font-weight:700;">Cartão</p>
+                                    <p id="labelParcelasCartao" style="font-size:12px; color:var(--color-secondary); margin-top:var(--space-1);">Em até 6x</p>
+                                </div>
+                                <input type="radio" name="formaPagamento" value="Cartão" onchange="atualizarResumoAurora()">
+                            </label>
+                        </div>
+                        <div class="col-12">
+                            <div class="aurora-field">
+                                <label class="aurora-label">Observações</label>
+                                <textarea id="obs-pedido" class="aurora-textarea" placeholder="Informações adicionais..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-5">
+                <div class="aurora-card" style="cursor:default; padding: var(--space-6); box-shadow: var(--shadow-md); border:1px solid var(--color-border); position:sticky; top:100px;">
+                    <h2 style="font-family:var(--font-heading); font-size:20px; margin-bottom: var(--space-5); padding-bottom: var(--space-4); border-bottom:1px solid var(--color-border);">Resumo</h2>
+
+                    <div id="lista-itens-checkout" style="max-height:280px; overflow-y:auto;"></div>
+
+                    <div style="margin-top: var(--space-5); padding-top: var(--space-4); border-top:1px solid var(--color-border);">
+                        <div class="summary-row"><span>Quantidade</span><span id="res-qtd">0 pçs</span></div>
+                        <div class="summary-row"><span>Peso Total</span><span id="res-peso">0,00 grs.</span></div>
+                        <div id="alertaProgressoFaixaCheckout" style="display:none; margin:0 0 var(--space-4); padding:var(--space-3) var(--space-4); border-radius:var(--radius-md); background:rgba(var(--color-primary-rgb),.08); border:1px solid var(--color-border); font-size:12px; line-height:1.45; color:var(--color-text);"></div>
+                        <div class="summary-row"><span>Subtotal</span><span id="res-subtotal">R$ 0,00</span></div>
+                        <div class="summary-row hidden" id="box-desconto-ofertas" style="color:var(--color-success);"><span>Desconto de ofertas</span><span id="res-desconto-ofertas">- R$ 0,00</span></div>
+                        <div class="summary-row hidden" id="box-desconto" style="color:var(--color-success);"><span>Desconto PIX</span><span id="res-desconto">- R$ 0,00</span></div>
+                        <div class="summary-row hidden" id="box-cupom" style="color:var(--color-success);"><span>Cupom <strong id="res-cupom-codigo"></strong></span><span id="res-desconto-cupom">- R$ 0,00</span></div>
+                        <div class="summary-row hidden" id="box-faixa" style="color:var(--color-success);"><span id="res-faixa-label">Desconto por valor</span><span id="res-desconto-faixa">- R$ 0,00</span></div>
+                        <div class="summary-row"><span>Frete</span><span id="res-frete">R$ 0,00</span></div>
+                        <div class="summary-total"><span>Total</span><span id="res-total" style="color:var(--color-primary-hover);">R$ 0,00</span></div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap: var(--space-3); margin: var(--space-5) 0;">
+                        <button class="aurora-btn aurora-btn--ghost aurora-btn--sm" onclick="verRomaneioAurora()">👁️ Ver Romaneio</button>
+                        <button class="aurora-btn aurora-btn--ghost aurora-btn--sm" onclick="prepararImpressao()">📄 Baixar PDF</button>
+                        <button class="aurora-btn aurora-btn--ghost aurora-btn--sm" onclick="prepararImpressao()">🖨️ Imprimir</button>
+                    </div>
+
+                    <a href="produtos.html?modo=rapida" class="aurora-btn aurora-btn--secondary aurora-btn--block" style="margin-bottom: var(--space-3);">← Continuar comprando</a>
+                    <button class="aurora-btn aurora-btn--primary aurora-btn--block aurora-btn--lg" id="btnFinalizar" onclick="finalizarPedidoAurora(event)">
+                        🚀 Finalizar Pedido via WhatsApp
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="aurora-footer">
+        <div class="aurora-container">
+            <div class="bottom">
+                <span>© Abella Joias — atacado de joias no bruto</span>
+                <a href="carrinho.html" style="color:var(--color-secondary);">← Voltar para a sacola</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal único (Sprint 1) — usado pro Romaneio -->
+    <div class="aurora-modal-overlay" id="auroraModal">
+        <div class="aurora-modal" role="dialog" aria-modal="true">
+            <div class="header"><h3 class="title" id="auroraModalTitle"></h3><button class="close-btn" onclick="AuroraModal.close()">✕</button></div>
+            <div class="body" id="auroraModalBody"></div>
+            <div class="footer" id="auroraModalFooter"></div>
+        </div>
+    </div>
+
+    <!-- Espelho de impressão A4 -->
+    <div id="print-checkout-a4">
+        <h2 id="print-nome-loja" style="font-family: serif; margin-bottom:2px;">ABELLA JOIAS</h2>
+        <p style="font-size:11px;">Documento: <span id="print-doc-id"></span> — <span id="print-doc-data"></span></p>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:10px; font-size:11px;">
+            <div>
+                <strong>Cliente</strong>
+                <p id="print-cli-nome"></p>
+                <p>WhatsApp: <span id="print-cli-whats"></span></p>
+                <p>Cidade: <span id="print-cli-cidade"></span></p>
+            </div>
+            <div>
+                <strong>Entrega</strong>
+                <p id="print-ent-local"></p>
+                <p id="print-ent-endereco"></p>
+                <p>Cidade: <span id="print-ent-cidade"></span></p>
+            </div>
+        </div>
+
+        <table style="margin-top:12px;">
+            <thead><tr><th>#</th><th>SKU</th><th>Item</th><th>Qtd</th><th>Peso</th><th>Unit.</th><th>Subtotal</th></tr></thead>
+            <tbody id="print-itens-tbody"></tbody>
+        </table>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:12px; font-size:11px;">
+            <div>
+                <p>Peças: <strong id="print-fin-pecas"></strong></p>
+                <p>Peso Total: <strong id="print-fin-peso"></strong></p>
+                <p>Pagamento: <strong id="print-fin-forma"></strong></p>
+                <p>Obs: <span id="print-obs-texto"></span></p>
+            </div>
+            <div style="text-align:right;">
+                <p>Subtotal: <strong id="print-fin-subtotal"></strong></p>
+                <p id="print-fin-linha-ofertas" class="print-oculto" style="color:#0a7a4d;">Descontos de ofertas: <strong id="print-fin-ofertas"></strong></p>
+                <p id="print-fin-linha-faixa" class="print-oculto" style="color:#0a7a4d;">Desconto por valor: <strong id="print-fin-faixa"></strong></p>
+                <p id="print-fin-linha-cupom" class="print-oculto" style="color:#0a7a4d;">Cupom: <strong id="print-fin-cupom"></strong></p>
+                <p id="print-fin-linha-desc" class="print-oculto" style="color:#0a7a4d;">Desconto PIX: <strong id="print-fin-desconto"></strong></p>
+                <p>Frete: <strong id="print-fin-frete"></strong></p>
+                <p style="font-size:14px; margin-top:4px;">TOTAL: <strong id="print-fin-total"></strong></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="./js/firebase/firebase-config.js"></script>
+    <script src="./js/utils/money.js"></script>
+    <script src="./js/utils/peso.js"></script>
+    <script src="./js/utils/storage.js"></script>
+    <script src="./js/services/configService.js"></script>
+    <script src="./js/services/descontoService.js"></script>
+    <script src="./js/services/cupomService.js"></script>
+    <script src="./js/services/carrinhoService.js"></script>
+    <script src="./js/utils/image-helper.js"></script>
+
+    <script src="components/modal.js"></script>
+    <script src="engine/render.js"></script>
+
+    <script>
+        // ==================================================================
+        // Réplica fiel da lógica de js/services/checkout.js (a que realmente
+        // roda em produção, por sobrescrever a versão antiga inline).
+        // Mesmos nomes de campos de configuração, mesma fórmula de desconto/
+        // frete, mesmo formato de payload salvo em abella/orders.
+        // ==================================================================
+
+        let _configCache = null;
+        let _finalizacaoEmAndamento = false;
+
+        function fmtMoeda(v) {
+            return window.MoneyUtils?.format ? window.MoneyUtils.format(v) : `R$ ${Number(v || 0).toFixed(2).replace('.', ',')}`;
+        }
+        // Arredonda para 2 casas decimais evitando ruído de ponto flutuante
+        // (ex.: 179.67 * 0.05 pode resultar em 8.983500000000001 em JS).
+        // Sem isso, o valor "sujo" é salvo no Firebase e aparece assim em
+        // qualquer tela que releia o pedido (ex.: campo Desconto em pedidos.html).
+        function round2(v) {
+            return Math.round((Number(v) || 0) * 100) / 100;
+        }
+        function fmtPeso(g) {
+            if (window.PesoUtils?.formatarPeso) return PesoUtils.formatarPeso(g);
+            const n = parseFloat(g) || 0;
+            return n >= 1000 ? (n / 1000).toFixed(2).replace('.', ',') + ' Kg.' : n.toFixed(2).replace('.', ',') + ' grs.';
+        }
+        function resolverImg(url) {
+            if (!url) return window.AURORA_FALLBACK_IMAGE;
+            return (typeof resolverImagemFirebase !== 'undefined') ? resolverImagemFirebase(url) : url;
+        }
+
+        async function carregarConfigAurora() {
+            if (_configCache) return _configCache;
+            try {
+                const snap = await db.ref('abella/settings').once('value');
+                _configCache = snap.exists() ? snap.val() : {};
+            } catch (e) {
+                console.warn('Falha ao carregar settings:', e);
+                _configCache = {};
+            }
+            return _configCache;
+        }
+
+        // Escapa texto de catálogo/formulário antes de entrar em innerHTML
+        function esc(v) {
+            return String(v === null || v === undefined ? '' : v)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        // Número do pedido: UM só por tentativa. Antes o romaneio impresso mostrava um número
+        // aleatório e o pedido salvo outro, então o documento do cliente nunca batia com o painel.
+        let _pedidoIdAtual = null;
+        function obterPedidoId() {
+            if (!_pedidoIdAtual) _pedidoIdAtual = 'PED-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+            return _pedidoIdAtual;
+        }
+
+        // Lê número de configuração aceitando 0 como valor válido (o antigo "x || 5" transformava
+        // PIX 0% em 5% e frete grátis 0 em R$ 100).
+        function numCfg(padrao, ...valores) {
+            for (const v of valores) {
+                if (v === undefined || v === null || v === '') continue;
+                const n = parseFloat(String(v).replace(',', '.'));
+                if (Number.isFinite(n)) return n;
+            }
+            return padrao;
+        }
+
+        function parametrosLoja(cfg) {
+            cfg = cfg || {};
+            return {
+                descontoPix: Math.min(100, Math.max(0, numCfg(5, cfg.discountPix, cfg.pix, cfg.descontoPix, cfg.pixDesc))),
+                freteFixo: Math.max(0, numCfg(0, cfg.freteFixo, cfg.frete)),
+                freteGratis: Math.max(0, numCfg(0, cfg.freteGratisAlvo, cfg.freteGratis)),
+                whatsDestino: String(cfg.whatsapp || cfg.whatsEmpresa || '5519988207658').replace(/\D/g, '')
+            };
+        }
+
+        function itensNormalizados() {
+            const raw = (window.carrinhoService ? carrinhoService.listar() : []) || [];
+            const itens = raw.map(item => {
+                const qtd = parseInt(item.quantidade || 0, 10) || 0;
+                const precoOriginal = parseFloat(item.preco ?? item.price ?? 0) || 0;
+                // precoVendaUnitario já vem com o desconto de categoria/campanha aplicado (descontoService)
+                const preco = parseFloat(item.precoVendaUnitario ?? precoOriginal) || 0;
+                const peso = parseFloat(item.peso || 0) || 0;
+                return {
+                    id: item.id || '',
+                    sku: item.sku || item.codigo || item.id || '',
+                    nome: item.name || item.nome || 'Produto',
+                    imagem: item.image || item.imagem || '',
+                    precoOriginal, preco, peso, quantidade: qtd,
+                    subtotal: round2(preco * qtd),
+                    descontoOferta: Math.max(0, round2((precoOriginal - preco) * qtd)),
+                    pesoTotal: peso * qtd,
+                    variacao: item.variacao || ''
+                };
+            });
+            // Ordena por SKU em ordem alfabética crescente (carrinho, impressão, romaneio e pedido salvo)
+            itens.sort((a, b) => String(a.sku).localeCompare(String(b.sku), 'pt-BR', { numeric: true, sensitivity: 'base' }));
+            return itens;
+        }
+
+        /**
+         * FECHAMENTO ÚNICO do pedido — usado pelo resumo na tela, pelo romaneio, pela impressão
+         * e pelo pedido gravado. Bases: subtotal já com ofertas; faixa/cupom vêm do carrinhoService;
+         * PIX incide sobre o mesmo subtotal; frete grátis acima da meta (0 = sem meta).
+         */
+        function calcularFechamento(formaPag, cfg) {
+            const loja = parametrosLoja(cfg || _configCache);
+            const R = carrinhoService.obterResumo();
+            const desconto = round2(formaPag === 'PIX' ? R.subtotal * (loja.descontoPix / 100) : 0);
+            const frete = round2((loja.freteFixo <= 0 || (loja.freteGratis > 0 && R.subtotal >= loja.freteGratis)) ? 0 : loja.freteFixo);
+            const total = round2(Math.max(0, R.total - desconto + frete));
+            return {
+                loja,
+                subtotalBruto: R.subtotalBruto,
+                subtotal: R.subtotal,
+                descontoOfertas: R.descontoOfertas,
+                desconto,
+                percentualPix: formaPag === 'PIX' ? loja.descontoPix : 0,
+                descontoCupom: R.descontoCupom, cupomAplicado: R.cupom,
+                descontoFaixa: R.descontoFaixa, faixaAplicada: R.faixa, percentualFaixa: R.percentualFaixa,
+                pesoTotal: R.pesoTotal, qtdTotal: R.pecas,
+                frete, total
+            };
+        }
+
+        function formaPagamentoAtual() {
+            return document.querySelector('input[name="formaPagamento"]:checked')?.value || 'PIX';
+        }
+
+        async function atualizarResumoAurora() {
+            const cfg = await carregarConfigAurora();
+            const itens = itensNormalizados();
+            const lista = document.getElementById('lista-itens-checkout');
+            const formaPag = formaPagamentoAtual();
+            const F = calcularFechamento(formaPag, cfg);
+            const loja = F.loja;
+
+            if (itens.length === 0) {
+                lista.innerHTML = `<p style="font-size:12px;color:var(--color-secondary);text-align:center;padding:var(--space-4) 0;">Nenhum item no carrinho.</p>`;
+            } else {
+                lista.innerHTML = itens.map(item => `
+                    <div class="cart-line">
+                        <img src="${esc(resolverImg(item.imagem))}" onerror="this.onerror=null;this.src='${window.AURORA_FALLBACK_IMAGE}'">
+                        <div style="flex:1; min-width:0;">
+                            <p style="font-size:12px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(item.nome)}</p>
+                            ${item.variacao ? `<p style="font-size:10px; color:var(--color-primary-hover);">🔹 ${esc(item.variacao)}</p>` : ''}
+                            <p style="font-size:10px; color:var(--color-secondary);">${item.quantidade} pçs • ${fmtPeso(item.pesoTotal)}</p>
+                        </div>
+                        <span style="font-size:12px; font-weight:700; color:var(--color-primary-hover); text-align:right;">
+                            ${item.precoOriginal > item.preco + 0.001 ? `<s style="display:block;font-size:10px;color:var(--color-secondary);font-weight:400;">${fmtMoeda(item.precoOriginal * item.quantidade)}</s>` : ''}
+                            ${fmtMoeda(item.subtotal)}
+                        </span>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('box-desconto').classList.toggle('hidden', F.desconto === 0);
+            document.getElementById('labelDescontoPix').innerText = `${loja.descontoPix}% de desconto`;
+            document.getElementById('labelParcelasCartao').innerText = `Em até ${cfg.maxInstallments || cfg.parcelas || 6}x`;
+
+            const boxCupom = document.getElementById('box-cupom');
+            if (F.cupomAplicado && F.descontoCupom > 0.001) {
+                boxCupom.classList.remove('hidden');
+                document.getElementById('res-cupom-codigo').innerText = F.cupomAplicado.code;
+                document.getElementById('res-desconto-cupom').innerText = `- ${fmtMoeda(F.descontoCupom)}`;
+            } else {
+                boxCupom.classList.add('hidden');
+            }
+
+            const boxDescontoOfertas = document.getElementById('box-desconto-ofertas');
+            if (boxDescontoOfertas) {
+                boxDescontoOfertas.classList.toggle('hidden', F.descontoOfertas <= 0.001);
+                document.getElementById('res-desconto-ofertas').innerText = `- ${fmtMoeda(F.descontoOfertas)}`;
+            }
+
+            const progressoFaixa = window.carrinhoService?.obterProgressoFaixaValor?.();
+            const alertaFaixa = document.getElementById('alertaProgressoFaixaCheckout');
+            if (alertaFaixa && progressoFaixa?.temFaixas && progressoFaixa.mensagem) {
+                alertaFaixa.style.display = 'block';
+                alertaFaixa.innerHTML = progressoFaixa.mensagem;
+            } else if (alertaFaixa) {
+                alertaFaixa.style.display = 'none';
+                alertaFaixa.innerHTML = '';
+            }
+
+            const boxFaixa = document.getElementById('box-faixa');
+            if (F.faixaAplicada && F.descontoFaixa > 0.001) {
+                boxFaixa.classList.remove('hidden');
+                document.getElementById('res-faixa-label').innerText = `Compra acima de ${fmtMoeda(F.faixaAplicada.valorMinimo)}`;
+                document.getElementById('res-desconto-faixa').innerText = `- ${fmtMoeda(F.descontoFaixa)}`;
+            } else {
+                boxFaixa.classList.add('hidden');
+            }
+
+            document.getElementById('res-qtd').innerText = `${F.qtdTotal} pçs`;
+            document.getElementById('res-peso').innerText = fmtPeso(F.pesoTotal);
+            // Subtotal = preço de tabela; o desconto de ofertas aparece logo abaixo, então a conta fecha na tela
+            document.getElementById('res-subtotal').innerText = fmtMoeda(F.subtotalBruto);
+            document.getElementById('res-desconto').innerText = `- ${fmtMoeda(F.desconto)}`;
+            document.getElementById('res-frete').innerText = F.frete === 0 ? 'Grátis' : fmtMoeda(F.frete);
+            document.getElementById('res-total').innerText = fmtMoeda(F.total);
+        }
+
+        function coletarDadosCompletos() {
+            const itens = itensNormalizados();
+            const form = {
+                nome: document.getElementById('cli-nome')?.value.trim() || '(Não preenchido)',
+                whats: document.getElementById('cli-whats')?.value.trim() || '(Não preenchido)',
+                cidadeCli: document.getElementById('cli-cidade')?.value.trim() || '(Não preenchido)',
+                local: document.getElementById('ent-local')?.value.trim() || '(Não preenchido)',
+                rua: document.getElementById('ent-rua')?.value.trim() || '',
+                numero: document.getElementById('ent-numero')?.value.trim() || '',
+                bairro: document.getElementById('ent-bairro')?.value.trim() || '',
+                cidadeEnt: document.getElementById('ent-cidade')?.value.trim() || '(Não preenchido)',
+                formaPag: formaPagamentoAtual(),
+                obs: document.getElementById('obs-pedido')?.value.trim() || 'Nenhuma'
+            };
+            return { itens, form, calc: calcularFechamento(form.formaPag) };
+        }
+
+        function prepararImpressao() {
+            const dados = coletarDadosCompletos();
+            if (!dados.itens.length) { alert('Nenhum item no carrinho para imprimir.'); return; }
+            const c = dados.calc;
+
+            const nomeLoja = document.getElementById('nomeLojaHeader')?.innerText || 'ABELLA JOIAS';
+            document.getElementById('print-nome-loja').innerText = nomeLoja.toUpperCase();
+
+            const agora = new Date();
+            document.getElementById('print-doc-id').innerText = obterPedidoId();
+            document.getElementById('print-doc-data').innerText = agora.toLocaleDateString('pt-BR') + ' às ' + agora.toLocaleTimeString('pt-BR');
+
+            document.getElementById('print-cli-nome').innerText = dados.form.nome;
+            document.getElementById('print-cli-whats').innerText = dados.form.whats;
+            document.getElementById('print-cli-cidade').innerText = dados.form.cidadeCli;
+            document.getElementById('print-ent-local').innerText = dados.form.local;
+            document.getElementById('print-ent-endereco').innerText = dados.form.rua ? `${dados.form.rua}, ${dados.form.numero} - ${dados.form.bairro}` : 'Não informado';
+            document.getElementById('print-ent-cidade').innerText = dados.form.cidadeEnt;
+            document.getElementById('print-obs-texto').innerText = dados.form.obs;
+
+            document.getElementById('print-itens-tbody').innerHTML = dados.itens.map((item, idx) => `
+                <tr>
+                    <td style="text-align:center;">${idx + 1}</td>
+                    <td style="text-align:center; font-family:monospace;">${esc(item.sku)}</td>
+                    <td>${esc(item.nome)}${item.variacao ? ` [Var: ${esc(item.variacao)}]` : ''}</td>
+                    <td style="text-align:center;">${item.quantidade}</td>
+                    <td style="text-align:right;">${fmtPeso(item.pesoTotal)}</td>
+                    <td style="text-align:right;">${item.precoOriginal > item.preco + 0.001 ? `<s style="color:#777;">${fmtMoeda(item.precoOriginal)}</s><br>` : ''}${fmtMoeda(item.preco)}</td>
+                    <td style="text-align:right;">${fmtMoeda(item.subtotal)}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('print-fin-pecas').innerText = `${c.qtdTotal} pçs`;
+            document.getElementById('print-fin-peso').innerText = fmtPeso(c.pesoTotal);
+            document.getElementById('print-fin-forma').innerText = dados.form.formaPag.toUpperCase();
+            // Subtotal em preço de tabela: as linhas de desconto abaixo fecham exatamente no TOTAL
+            document.getElementById('print-fin-subtotal').innerText = fmtMoeda(c.subtotalBruto);
+            document.getElementById('print-fin-frete').innerText = c.frete === 0 ? 'Grátis' : fmtMoeda(c.frete);
+            document.getElementById('print-fin-total').innerText = fmtMoeda(c.total);
+
+            [
+                ['print-fin-linha-ofertas', 'print-fin-ofertas', c.descontoOfertas],
+                ['print-fin-linha-faixa', 'print-fin-faixa', c.descontoFaixa],
+                ['print-fin-linha-cupom', 'print-fin-cupom', c.descontoCupom],
+                ['print-fin-linha-desc', 'print-fin-desconto', c.desconto]
+            ].forEach(([linhaId, valorId, valor]) => {
+                const linha = document.getElementById(linhaId);
+                if (!linha) return;
+                const ativo = Number(valor || 0) > 0.001;
+                linha.classList.toggle('print-oculto', !ativo);
+                if (ativo) document.getElementById(valorId).innerText = `- ${fmtMoeda(valor)}`;
+            });
+
+            window.print();
+        }
+
+        function verRomaneioAurora() {
+            const dados = coletarDadosCompletos();
+            if (!dados.itens.length) { alert('Nenhum item no carrinho para gerar romaneio.'); return; }
+            const c = dados.calc;
+            const linha = (rotulo, valor, verde) => `<div style="display:flex;justify-content:space-between;${verde ? 'color:var(--color-success);' : ''}"><span>${rotulo}</span><strong>${valor}</strong></div>`;
+
+            const linhas = dados.itens.map((item, idx) => `
+                <div style="display:flex; justify-content:space-between; gap:var(--space-3); padding: var(--space-2) 0; border-bottom:1px solid var(--color-border); font-size:12px;">
+                    <span style="flex:1;">
+                        ${String(idx + 1).padStart(2, '0')}. <strong>${esc(item.nome)}</strong>
+                        <span style="color:var(--color-secondary); font-family:monospace; font-size:11px;"> (SKU ${esc(item.sku)})</span>
+                        ${item.variacao ? `<span style="color:var(--color-primary-hover);"> 🔹 ${esc(item.variacao)}</span>` : ''}
+                    </span>
+                    <span style="white-space:nowrap;">${item.quantidade} pçs</span>
+                    <span style="white-space:nowrap; font-weight:700; color:var(--color-primary-hover);">${fmtMoeda(item.subtotal)}</span>
+                </div>
+            `).join('');
+
+            const bodyHTML = `
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-5); font-size:13px; margin-bottom:var(--space-5); padding-bottom:var(--space-4); border-bottom:1px solid var(--color-border);">
+                    <div>
+                        <p style="font-weight:700; margin-bottom:var(--space-1);">Cliente</p>
+                        <p>${esc(dados.form.nome)}</p>
+                        <p style="color:var(--color-secondary);">WhatsApp: ${esc(dados.form.whats)}</p>
+                        <p style="color:var(--color-secondary);">Cidade Base: ${esc(dados.form.cidadeCli)}</p>
+                    </div>
+                    <div>
+                        <p style="font-weight:700; margin-bottom:var(--space-1);">Entrega</p>
+                        <p>${esc(dados.form.local)}</p>
+                        <p style="color:var(--color-secondary);">${dados.form.rua ? `${esc(dados.form.rua)}, ${esc(dados.form.numero)} — ${esc(dados.form.bairro)}` : 'Não informado'}</p>
+                        <p style="color:var(--color-secondary);">Destino: ${esc(dados.form.cidadeEnt)}</p>
+                    </div>
+                </div>
+                <div>${linhas}</div>
+                <div style="margin-top:var(--space-4); padding-top:var(--space-4); border-top:1px solid var(--color-border); font-size:13px;">
+                    ${linha('Total de peças', `${c.qtdTotal} pçs`)}
+                    ${linha('Peso total', fmtPeso(c.pesoTotal))}
+                    ${linha('Forma de pagamento', esc(dados.form.formaPag))}
+                    ${linha('Subtotal', fmtMoeda(c.subtotalBruto))}
+                    ${c.descontoOfertas > 0.001 ? linha('Descontos de ofertas', `- ${fmtMoeda(c.descontoOfertas)}`, true) : ''}
+                    ${c.descontoFaixa > 0.001 ? linha(`Desconto por valor${c.faixaAplicada?.valorMinimo ? ` (${fmtMoeda(c.faixaAplicada.valorMinimo)})` : ''}`, `- ${fmtMoeda(c.descontoFaixa)}`, true) : ''}
+                    ${c.descontoCupom > 0.001 ? linha(`Cupom${c.cupomAplicado?.code ? ` (${esc(c.cupomAplicado.code)})` : ''}`, `- ${fmtMoeda(c.descontoCupom)}`, true) : ''}
+                    ${c.desconto > 0.001 ? linha('Desconto PIX', `- ${fmtMoeda(c.desconto)}`, true) : ''}
+                    ${linha('Frete', c.frete === 0 ? 'Grátis' : fmtMoeda(c.frete))}
+                    <div style="display:flex;justify-content:space-between;font-size:18px;margin-top:var(--space-2);"><span>Total</span><strong style="color:var(--color-primary-hover);">${fmtMoeda(c.total)}</strong></div>
+                </div>
+            `;
+
+            AuroraModal.open({ title: 'Romaneio do Pedido', bodyHTML, footerHTML: `
+                <button class="aurora-btn aurora-btn--ghost" onclick="AuroraModal.close()">Fechar</button>
+                <button class="aurora-btn aurora-btn--primary" onclick="prepararImpressao()">🖨️ Imprimir</button>
+            ` });
+        }
+
+        function normalizarNomeVariacaoEstoque(texto) {
+            return String(texto || '').trim().normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
+        }
+
+        function nomeOpcaoEstoque(opcao, indice = 0) {
+            if (typeof opcao === 'string' || typeof opcao === 'number') return String(opcao).trim();
+            if (!opcao || typeof opcao !== 'object') return '';
+            const candidatos = [opcao.texto, opcao.valor, opcao.value, opcao.letra, opcao.nome,
+                opcao.name, opcao.label, opcao.titulo, opcao.medida, opcao.descricao, opcao.id];
+            const encontrado = candidatos.find(v => v !== null && v !== undefined && String(v).trim());
+            return encontrado === undefined ? `Medida ${indice + 1}` : String(encontrado).trim();
+        }
+
+        function linhasColecaoEstoque(colecao) {
+            if (Array.isArray(colecao)) return colecao;
+            if (colecao && typeof colecao === 'object') return Object.values(colecao);
+            return [];
+        }
+
+        function fonteVariacoesEstoque(produto) {
+            const fontes = [produto?.medidas, produto?.dizeres, produto?.sayings].filter(Boolean);
+            return fontes.find(fonte => linhasColecaoEstoque(fonte).some(item => item && typeof item === 'object'
+                && Object.prototype.hasOwnProperty.call(item, 'quantidade')))
+                || fontes.find(fonte => linhasColecaoEstoque(fonte).length)
+                || [];
+        }
+
+        function mapearColecaoComSaldos(colecao, saldos) {
+            const atualizar = (opcao, indice) => {
+                const chave = normalizarNomeVariacaoEstoque(nomeOpcaoEstoque(opcao, indice));
+                const estado = saldos.get(chave);
+                if (!estado) return opcao;
+                const quantidade = Math.max(0, Math.floor(Number(estado.quantidade) || 0));
+                const dados = {
+                    quantidade,
+                    estoqueEsgotado: quantidade === 0,
+                    statusEstoque: quantidade === 0 ? 'Esgotado' : 'Disponível'
+                };
+                return opcao && typeof opcao === 'object'
+                    ? { ...opcao, ...dados }
+                    : { texto: String(opcao), ...dados };
+            };
+            if (Array.isArray(colecao)) return colecao.map(atualizar);
+            if (colecao && typeof colecao === 'object') {
+                return Object.fromEntries(Object.entries(colecao).map(([chave, valor], indice) => [chave, atualizar(valor, indice)]));
+            }
+            return colecao;
+        }
+
+        function mapearColecaoComEstorno(colecao, deltas) {
+            const atualizar = (opcao, indice) => {
+                const chave = normalizarNomeVariacaoEstoque(nomeOpcaoEstoque(opcao, indice));
+                const delta = deltas.get(chave);
+                if (!delta) return opcao;
+                const atual = Math.max(0, Math.floor(Number(opcao && typeof opcao === 'object' ? opcao.quantidade : 0) || 0));
+                const quantidade = atual + delta;
+                const dados = {
+                    quantidade,
+                    estoqueEsgotado: quantidade === 0,
+                    statusEstoque: quantidade === 0 ? 'Esgotado' : 'Disponível'
+                };
+                return opcao && typeof opcao === 'object'
+                    ? { ...opcao, ...dados }
+                    : { texto: String(opcao), ...dados };
+            };
+            if (Array.isArray(colecao)) return colecao.map(atualizar);
+            if (colecao && typeof colecao === 'object') {
+                return Object.fromEntries(Object.entries(colecao).map(([chave, valor], indice) => [chave, atualizar(valor, indice)]));
+            }
+            return colecao;
+        }
+
+        function erroDeEstoque(codigo, mensagem) {
+            const erro = new Error(mensagem);
+            erro.code = codigo;
+            return erro;
+        }
+
+        function agruparItensParaBaixa(itens) {
+            const produtos = new Map();
+            for (const item of itens) {
+                const id = String(item.id || '').trim();
+                const quantidade = Math.floor(Number(item.quantidade) || 0);
+                if (!id || quantidade <= 0) throw erroDeEstoque('ITEM_INVALIDO', 'Produto ou quantidade inválida no pedido.');
+                if (!produtos.has(id)) produtos.set(id, new Map());
+                const variacoes = produtos.get(id);
+                const variacao = String(item.variacao || '').trim();
+                const chave = normalizarNomeVariacaoEstoque(variacao);
+                const linha = variacoes.get(chave) || { variacao, quantidade: 0 };
+                linha.quantidade += quantidade;
+                variacoes.set(chave, linha);
+            }
+            return [...produtos.entries()].map(([id, variacoes]) => ({ id, variacoes: [...variacoes.values()] }));
+        }
+
+        async function baixarEstoqueProdutoDoPedido(produtoId, variacoesPedido, pedidoId) {
+            const baseProdutos = typeof window.getAbellaPath === 'function' ? window.getAbellaPath('products') : 'abella/products';
+            const referencia = window.db.ref(baseProdutos).child(String(produtoId));
+            const snapshotInicial = await referencia.once('value');
+            const produtoInicial = snapshotInicial && snapshotInicial.exists() ? snapshotInicial.val() : null;
+            if (!produtoInicial) throw erroDeEstoque('PRODUTO_INDISPONIVEL', `O produto ${produtoId} não está mais disponível.`);
+            const opcoesIniciais = fonteVariacoesEstoque(produtoInicial);
+            const possuiEstoqueIndividual = produtoInicial.variacoesEstoqueModo === 'individual'
+                || linhasColecaoEstoque(opcoesIniciais).some(opcao => opcao && typeof opcao === 'object'
+                    && Object.prototype.hasOwnProperty.call(opcao, 'quantidade'));
+            const possuiEstoqueGlobal = produtoInicial.estoqueControlado === true
+                || produtoInicial.estoqueLimitadoAtivo === true || produtoInicial.controleEstoque === true;
+            if (!possuiEstoqueIndividual && !possuiEstoqueGlobal) return { baixado: false, semControle: true };
+            let resultado = '';
+            const transacao = await referencia.transaction(produtoAtual => {
+                resultado = '';
+                if (!produtoAtual || typeof produtoAtual !== 'object') {
+                    resultado = 'produto-nao-encontrado';
+                    return;
+                }
+
+                const ledgerAtual = produtoAtual.estoqueBaixasPedidos || {};
+                if (ledgerAtual[pedidoId]) {
+                    resultado = 'ja-baixado';
+                    return produtoAtual;
+                }
+                if (produtoAtual.paused === true || produtoAtual.ativo === false) {
+                    resultado = 'produto-indisponivel';
+                    return;
+                }
+
+                const opcoes = fonteVariacoesEstoque(produtoAtual);
+                const temEstoqueIndividual = produtoAtual.variacoesEstoqueModo === 'individual'
+                    || linhasColecaoEstoque(opcoes).some(opcao => opcao && typeof opcao === 'object'
+                        && Object.prototype.hasOwnProperty.call(opcao, 'quantidade'));
+                const estoqueGlobalControlado = produtoAtual.estoqueControlado === true
+                    || produtoAtual.estoqueLimitadoAtivo === true || produtoAtual.controleEstoque === true;
+                if (!temEstoqueIndividual && !estoqueGlobalControlado) {
+                    resultado = 'sem-controle';
+                    return produtoAtual;
+                }
+
+                const permiteSemEstoque = produtoAtual.venderSemEstoque === true;
+                const totalPedido = variacoesPedido.reduce((soma, item) => soma + item.quantidade, 0);
+                const saldosAtualizados = new Map();
+                const deltasVariacoes = [];
+
+                if (temEstoqueIndividual) {
+                    const linhasDisponiveis = linhasColecaoEstoque(opcoes);
+                    for (const pedido of variacoesPedido) {
+                        const chave = normalizarNomeVariacaoEstoque(pedido.variacao);
+                        const indice = linhasDisponiveis.findIndex((opcao, i) => normalizarNomeVariacaoEstoque(nomeOpcaoEstoque(opcao, i)) === chave);
+                        if (!pedido.variacao || indice < 0) {
+                            resultado = 'variacao-nao-encontrada';
+                            return;
+                        }
+                        const opcao = linhasDisponiveis[indice];
+                        if (!opcao || typeof opcao !== 'object' || !Object.prototype.hasOwnProperty.call(opcao, 'quantidade')) {
+                            resultado = 'variacao-sem-saldo';
+                            return;
+                        }
+                        const saldoAtual = Math.max(0, Math.floor(Number(opcao.quantidade) || 0));
+                        if (!permiteSemEstoque && saldoAtual < pedido.quantidade) {
+                            resultado = 'estoque-insuficiente';
+                            return;
+                        }
+                        const baixaReal = Math.min(saldoAtual, pedido.quantidade);
+                        saldosAtualizados.set(chave, { quantidade: Math.max(0, saldoAtual - pedido.quantidade) });
+                        deltasVariacoes.push({ variacao: pedido.variacao, quantidade: baixaReal });
+                    }
+                } else if (variacoesPedido.some(item => item.variacao)) {
+                    // Estoque global permite variações comerciais, mas não baixa por medida.
+                }
+
+                const estoqueGlobalAtual = Math.max(0, Math.floor(Number(produtoAtual.estoqueQuantidade ?? produtoAtual.estoque ?? 0) || 0));
+                const baixaGlobal = estoqueGlobalControlado && (!temEstoqueIndividual || estoqueGlobalAtual > 0)
+                    ? Math.min(estoqueGlobalAtual, totalPedido)
+                    : 0;
+                if (estoqueGlobalControlado && (!temEstoqueIndividual || estoqueGlobalAtual > 0)
+                    && !permiteSemEstoque && estoqueGlobalAtual < totalPedido) {
+                    resultado = 'estoque-global-insuficiente';
+                    return;
+                }
+
+                const atualizado = { ...produtoAtual };
+                if (temEstoqueIndividual) {
+                    for (const campo of ['medidas', 'dizeres', 'sayings']) {
+                        if (atualizado[campo] && typeof atualizado[campo] === 'object') {
+                            atualizado[campo] = mapearColecaoComSaldos(atualizado[campo], saldosAtualizados);
+                        }
+                    }
+                    atualizado.variacoesEstoqueModo = 'individual';
+                }
+                if (baixaGlobal > 0 || (estoqueGlobalControlado && !temEstoqueIndividual)) {
+                    const saldoGlobalFinal = Math.max(0, estoqueGlobalAtual - baixaGlobal);
+                    atualizado.estoqueQuantidade = saldoGlobalFinal;
+                    atualizado.estoque = saldoGlobalFinal;
+                }
+                const novoLedger = { ...ledgerAtual };
+                novoLedger[pedidoId] = {
+                    status: 'baixado',
+                    data: Date.now(),
+                    variacoes: deltasVariacoes,
+                    estoqueGlobal: baixaGlobal
+                };
+                atualizado.estoqueBaixasPedidos = novoLedger;
+                atualizado.updatedAt = Date.now();
+                resultado = 'baixado';
+                return atualizado;
+            }, null, false);
+
+            if (resultado === 'ja-baixado') return { baixado: false, idempotente: true };
+            if (resultado === 'sem-controle') return { baixado: false, semControle: true };
+            if (resultado === 'estoque-insuficiente' || resultado === 'estoque-global-insuficiente') {
+                throw erroDeEstoque('ESTOQUE_INSUFICIENTE', `Saldo insuficiente para o produto ${produtoId}.`);
+            }
+            if (resultado === 'variacao-nao-encontrada' || resultado === 'variacao-sem-saldo') {
+                throw erroDeEstoque('VARIACAO_SEM_SALDO', `Não encontrei o saldo individual da variação de ${produtoId}.`);
+            }
+            if (resultado === 'produto-nao-encontrado' || resultado === 'produto-indisponivel') {
+                throw erroDeEstoque('PRODUTO_INDISPONIVEL', `O produto ${produtoId} não está mais disponível.`);
+            }
+            if (!transacao.committed || resultado !== 'baixado') {
+                throw erroDeEstoque('FALHA_TRANSACAO_ESTOQUE', `O Firebase não confirmou a baixa do produto ${produtoId}.`);
+            }
+            return { baixado: true, produtoId: String(produtoId) };
+        }
+
+        async function estornarEstoqueProdutoDoPedido(produtoId, pedidoId) {
+            const baseProdutos = typeof window.getAbellaPath === 'function' ? window.getAbellaPath('products') : 'abella/products';
+            const referencia = window.db.ref(baseProdutos).child(String(produtoId));
+            let resultado = '';
+            const transacao = await referencia.transaction(produtoAtual => {
+                resultado = '';
+                if (!produtoAtual || typeof produtoAtual !== 'object') {
+                    resultado = 'produto-nao-encontrado';
+                    return;
+                }
+                const ledgerAtual = produtoAtual.estoqueBaixasPedidos || {};
+                const baixa = ledgerAtual[pedidoId];
+                if (!baixa) { resultado = 'sem-baixa'; return produtoAtual; }
+                if (baixa.status === 'estornada') { resultado = 'ja-estornada'; return produtoAtual; }
+
+                const atualizado = { ...produtoAtual };
+                const deltas = new Map((baixa.variacoes || []).map(item => [
+                    normalizarNomeVariacaoEstoque(item.variacao), Math.max(0, Math.floor(Number(item.quantidade) || 0))
+                ]));
+                if (deltas.size) {
+                    for (const campo of ['medidas', 'dizeres', 'sayings']) {
+                        if (atualizado[campo] && typeof atualizado[campo] === 'object') {
+                            atualizado[campo] = mapearColecaoComEstorno(atualizado[campo], deltas);
+                        }
+                    }
+                }
+                const deltaGlobal = Math.max(0, Math.floor(Number(baixa.estoqueGlobal) || 0));
+                if (deltaGlobal > 0) {
+                    const saldoAtual = Math.max(0, Math.floor(Number(atualizado.estoqueQuantidade ?? atualizado.estoque ?? 0) || 0));
+                    atualizado.estoqueQuantidade = saldoAtual + deltaGlobal;
+                    atualizado.estoque = saldoAtual + deltaGlobal;
+                }
+                const novoLedger = { ...ledgerAtual };
+                novoLedger[pedidoId] = { ...baixa, status: 'estornada', estornadaEm: Date.now() };
+                atualizado.estoqueBaixasPedidos = novoLedger;
+                atualizado.updatedAt = Date.now();
+                resultado = 'estornada';
+                return atualizado;
+            }, null, false);
+
+            if (resultado === 'sem-baixa' || resultado === 'ja-estornada') return;
+            if (!transacao.committed || resultado !== 'estornada') {
+                throw erroDeEstoque('FALHA_ESTORNO_ESTOQUE', `Não foi possível estornar o produto ${produtoId}.`);
+            }
+        }
+
+        async function reverterBaixasEstoque(pedidoId, produtosBaixados) {
+            const falhas = [];
+            for (const produtoId of [...produtosBaixados].reverse()) {
+                try { await estornarEstoqueProdutoDoPedido(produtoId, pedidoId); }
+                catch (erro) { falhas.push(erro); }
+            }
+            if (falhas.length) {
+                const erro = erroDeEstoque('ESTOQUE_ESTORNO_FALHOU', 'Uma ou mais baixas parciais não puderam ser estornadas automaticamente.');
+                erro.falhasEstorno = falhas;
+                throw erro;
+            }
+        }
+
+        async function baixarEstoquePedido(itens, pedidoId) {
+            const grupos = agruparItensParaBaixa(itens);
+            const baixados = [];
+            try {
+                for (const grupo of grupos) {
+                    const resultado = await baixarEstoqueProdutoDoPedido(grupo.id, grupo.variacoes, pedidoId);
+                    if (resultado.baixado) baixados.push(resultado.produtoId);
+                }
+                return baixados;
+            } catch (erro) {
+                if (baixados.length) {
+                    try { await reverterBaixasEstoque(pedidoId, baixados); }
+                    catch (erroEstorno) {
+                        erro.code = 'ESTOQUE_ESTORNO_FALHOU';
+                        erro.erroEstorno = erroEstorno;
+                    }
+                }
+                throw erro;
+            }
+        }
+
+        async function finalizarPedidoAurora(event) {
+            if (event) event.preventDefault();
+            if (_finalizacaoEmAndamento) return;
+            _finalizacaoEmAndamento = true;
+
+            const btn = document.getElementById('btnFinalizar');
+            if (btn) { btn.disabled = true; btn.innerText = '⏳ Processando...'; }
+
+            // A aba do WhatsApp é aberta AGORA, dentro do clique: depois dos awaits (gravar pedido,
+            // baixar estoque) o navegador do celular bloqueia pop-ups e o cliente ficava sem WhatsApp.
+            let abaWhats = null;
+            try { abaWhats = window.open('', '_blank'); } catch (e) { abaWhats = null; }
+            const fecharAba = () => { try { if (abaWhats && !abaWhats.closed) abaWhats.close(); } catch (e) {} };
+
+            const liberarTentativa = () => {
+                fecharAba();
+                _finalizacaoEmAndamento = false;
+                _pedidoIdAtual = null;   // nova tentativa = novo número (a baixa de estoque é idempotente por pedido)
+                if (btn) { btn.disabled = false; btn.innerText = '🚀 Finalizar Pedido via WhatsApp'; }
+            };
+
+            if (!window.carrinhoService || carrinhoService.obterContagem() === 0) {
+                alert('Seu carrinho está vazio!');
+                liberarTentativa();
+                return;
+            }
+            try {
+                if (typeof carrinhoService.sincronizarEstoqueAtual !== 'function') {
+                    throw erroDeEstoque('VALIDACAO_INDISPONIVEL', 'A validação de estoque não está disponível.');
+                }
+                const validacaoEstoque = await carrinhoService.sincronizarEstoqueAtual();
+                if (!validacaoEstoque.valido) {
+                    alert('Um ou mais itens ficaram sem saldo suficiente ou indisponíveis. Revise a sacola antes de finalizar.');
+                    liberarTentativa();
+                    window.location.href = 'carrinho.html';
+                    return;
+                }
+            } catch (erroValidacao) {
+                console.error('[Checkout] Não foi possível validar o estoque:', erroValidacao);
+                alert('Não foi possível confirmar o estoque. Tente novamente antes de finalizar.');
+                liberarTentativa();
+                return;
+            }
+
+            // Cupom guardado no navegador pode ter vencido/sido desativado desde que foi aplicado
+            try {
+                const cupomSalvo = carrinhoService.obterCupomAplicado();
+                if (cupomSalvo && window.cupomService) {
+                    const rv = await cupomService.validar(cupomSalvo.code, carrinhoService.obterResumo().subtotal);
+                    if (!rv.valido) {
+                        carrinhoService.removerCupom();
+                        await atualizarResumoAurora();
+                        alert(`O cupom ${cupomSalvo.code} não é mais válido (${rv.motivo || 'indisponível'}) e foi removido. Confira o novo total e finalize novamente.`);
+                        liberarTentativa();
+                        return;
+                    }
+                }
+            } catch (e) { console.warn('[Checkout] Não foi possível revalidar o cupom:', e); }
+
+            const itens = itensNormalizados();
+            if (!itens.length) {
+                alert('Seu carrinho está vazio!');
+                liberarTentativa();
+                return;
+            }
+
+            const nome = document.getElementById('cli-nome')?.value.trim();
+            const whats = document.getElementById('cli-whats')?.value.trim();
+            const cidadeCli = document.getElementById('cli-cidade')?.value.trim();
+            const localEnt = document.getElementById('ent-local')?.value.trim();
+            const ruaEnt = document.getElementById('ent-rua')?.value.trim();
+            const numEnt = document.getElementById('ent-numero')?.value.trim();
+            const bairroEnt = document.getElementById('ent-bairro')?.value.trim();
+            const cidadeEnt = document.getElementById('ent-cidade')?.value.trim();
+            const formaPag = document.querySelector('input[name="formaPagamento"]:checked')?.value || 'PIX';
+            const obs = document.getElementById('obs-pedido')?.value.trim() || 'Nenhuma';
+
+            if (!nome || !whats || !cidadeCli || !localEnt || !ruaEnt || !numEnt || !bairroEnt || !cidadeEnt) {
+                alert('Por favor, preencha todos os campos obrigatórios (*).');
+                liberarTentativa();
+                return;
+            }
+
+            const pedidoId = obterPedidoId();
+            let referenciaPedido = null;
+            let pedidoPendenteSalvo = false;
+            let baixaConcluida = false;
+            let pedidoFinalizado = false;
+            let baixasAplicadas = [];
+
+            try {
+                const cfg = await carregarConfigAurora();
+                const F = calcularFechamento(formaPag, cfg);
+                const whatsDestino = F.loja.whatsDestino;
+                const nomeLoja = cfg.name || 'Abella Joias';
+
+                const subtotalBruto = F.subtotalBruto;
+                const subtotal = F.subtotal;
+                const descontoOfertas = F.descontoOfertas;
+                const pesoTotal = F.pesoTotal;
+                const qtdTotal = F.qtdTotal;
+                const desconto = F.desconto;
+                const descontoPix = F.percentualPix;
+                const cupomAplicado = F.cupomAplicado;
+                const descontoCupom = F.descontoCupom;
+                const faixaAplicada = F.faixaAplicada;
+                const descontoFaixa = F.descontoFaixa;
+                const frete = F.frete;
+                const total = F.total;
+
+                // Mesmo payload exato que o checkout.js real grava — todos os campos
+                // duplicados existem de propósito, é o que o pedidos.html espera ler.
+                const dadosPedido = {
+                    id: pedidoId,
+                    idPedido: pedidoId,
+
+                    cliente: nome,
+                    nome: nome,
+                    whats: whats,
+                    whatsapp: whats,
+                    contato: whats,
+                    cidade: cidadeCli,
+                    cidadeCliente: cidadeCli,
+
+                    entrega: `${localEnt} — ${ruaEnt}, ${numEnt}, ${bairroEnt}, ${cidadeEnt}`,
+                    enderecoEntrega: { local: localEnt, rua: ruaEnt, numero: numEnt, bairro: bairroEnt, cidade: cidadeEnt },
+
+                    pagamento: formaPag,
+                    formaPagamento: formaPag,
+
+                    subtotalBruto,
+                    subtotal,
+                    descontoOfertas,
+                    desconto,
+                    descontoPix: desconto || 0,
+                    percentualDescontoPix: descontoPix,
+                    frete,
+                    total,
+                    valorTotal: total,
+                    pesoTotal,
+                    totalPecas: qtdTotal,
+                    qtd: qtdTotal,
+
+                    cupomAplicado: cupomAplicado ? cupomAplicado.code : null,
+                    descontoCupom: descontoCupom || 0,
+                    faixaValorAplicada: faixaAplicada ? faixaAplicada.valorMinimo : null,
+                    descontoFaixaValor: descontoFaixa || 0,
+                    percentualDescontoFaixa: faixaAplicada ? (parseFloat(faixaAplicada.percentual) || 0) : 0,
+                    descontoFaixa: faixaAplicada ? {
+                        valorMinimo: parseFloat(faixaAplicada.valorMinimo) || 0,
+                        percentual: parseFloat(faixaAplicada.percentual) || 0,
+                        desconto: descontoFaixa || 0
+                    } : null,
+
+                    observacoes: obs,
+
+                    itens: itens.map(i => ({
+                        id: i.id, sku: i.sku || i.id, codigo: i.sku || i.id, nome: i.nome, name: i.nome, variacao: i.variacao,
+                        precoOriginal: i.precoOriginal,
+                        preco: i.preco, price: i.preco, precoFinal: i.preco,
+                        descontoOferta: i.descontoOferta,
+                        quantidade: i.quantidade, subtotal: i.subtotal,
+                        peso: i.peso, pesoTotal: i.pesoTotal,
+                        imagem: i.imagem, image: i.imagem
+                    })),
+
+                    status: 'Processando estoque',
+                    estoqueBaixaStatus: 'pendente',
+                    origem: 'checkout',
+                    timestamp: Date.now(),
+                    dataCriacao: new Date().toISOString(),
+                    data: new Date().toLocaleDateString('pt-BR')
+                };
+
+                if (!window.db) throw new Error('Instância global do Firebase (window.db) não inicializada.');
+                referenciaPedido = db.ref(`${typeof getAbellaPath === 'function' ? getAbellaPath('orders') : 'abella/orders'}/${pedidoId}`);
+                await referenciaPedido.set(dadosPedido);
+                pedidoPendenteSalvo = true;
+
+                // A baixa ocorre quando o pedido é criado, antes de abrir o WhatsApp.
+                // Cada produto usa transação Firebase e uma chave idempotente por pedido.
+                baixasAplicadas = await baixarEstoquePedido(itens, pedidoId);
+                baixaConcluida = true;
+                await referenciaPedido.update({
+                    status: 'Novo',
+                    estoqueBaixaStatus: baixasAplicadas.length ? 'baixado' : 'nao_aplicavel',
+                    estoqueBaixaEm: Date.now(),
+                    estoqueBaixaProdutos: baixasAplicadas
+                });
+                pedidoFinalizado = true;
+
+                // Se este cliente havia enviado a sacola antes (status "Sacola"), ela virou pedido: remove o registro.
+                try {
+                    const dig = String(whats).replace(/\D/g, '');
+                    for (const d of new Set([dig, (dig.length === 10 || dig.length === 11) ? '55' + dig : dig, dig.replace(/^55/, '')])) {
+                        if (d) await db.ref(`abella/orders/SAC-${d}`).remove();
+                    }
+                } catch (e) { console.warn('[Checkout] Sacola anterior não removida:', e); }
+
+                if (window.carrinhoService && typeof carrinhoService.limpar === 'function') {
+                    carrinhoService.limpar();
+                    carrinhoService.removerCupom();
+                }
+
+                // Mensagem WhatsApp resumida — só os dados essenciais do pedido.
+                // O pedido completo (itens, variações, valores, entrega) continua
+                // salvo no Firebase e disponível no painel/romaneio.
+                const Q = '\n';
+                let msg = `*Novo pedido — ${nomeLoja}*${Q}${Q}`;
+                msg += `*Nome:* ${nome}${Q}`;
+                msg += `*Telefone:* ${whats}${Q}`;
+                msg += `*Cidade:* ${cidadeCli}${Q}`;
+                msg += `*Valor da compra:* ${fmtMoeda(total)}${Q}`;
+                msg += `*Forma de pagamento:* ${formaPag}`;
+
+                const urlWhats = `https://api.whatsapp.com/send?phone=${whatsDestino}&text=${encodeURIComponent(msg)}`;
+                // Abre o WhatsApp na aba reservada no clique; se o navegador não permitiu, segue na mesma aba.
+                try {
+                    if (abaWhats && !abaWhats.closed) { abaWhats.location.href = urlWhats; window.location.href = 'index.html'; }
+                    else { window.location.href = urlWhats; }
+                } catch (e) { window.location.href = urlWhats; }
+
+            } catch (err) {
+                console.error('[Aurora Checkout] Erro ao finalizar o pedido:', err);
+                fecharAba();
+                let cancelamentoConfirmado = !pedidoPendenteSalvo;
+                if (pedidoPendenteSalvo && !baixaConcluida && referenciaPedido) {
+                    try {
+                        await referenciaPedido.update({
+                            status: 'Cancelado - estoque não confirmado',
+                            estoqueBaixaStatus: 'falhou',
+                            estoqueBaixaErro: String(err.code || 'falha_na_baixa'),
+                            estoqueBaixaEm: Date.now()
+                        });
+                        cancelamentoConfirmado = true;
+                    } catch (erroStatus) {
+                        console.error('[Checkout] Não foi possível marcar o pedido como cancelado:', erroStatus);
+                    }
+                }
+
+                if (pedidoFinalizado) {
+                    alert('O pedido foi registrado e o estoque controlado foi atualizado, quando aplicável. Houve uma falha ao concluir o fluxo do WhatsApp; não finalize novamente e entre em contato com a loja.');
+                    return;
+                }
+                if (baixaConcluida) {
+                    alert('O pedido foi salvo e o processamento do estoque foi concluído, mas o status final ficou pendente no painel. Não finalize novamente; entre em contato com a loja.');
+                    return;
+                }
+                if (!cancelamentoConfirmado) {
+                    alert('Não consegui confirmar o cancelamento do pedido pendente. Verifique o painel antes de tentar novamente.');
+                    return;
+                }
+
+                if (err.code === 'ESTOQUE_INSUFICIENTE' || err.code === 'VARIACAO_SEM_SALDO' || err.code === 'PRODUTO_INDISPONIVEL') {
+                    alert('O saldo de uma variação mudou durante a finalização. O pedido não foi concluído; revise a sacola e tente novamente.');
+                } else if (err.code === 'ESTOQUE_ESTORNO_FALHOU') {
+                    alert('Houve uma falha ao reverter uma baixa parcial. Não tente finalizar novamente antes de conferir o estoque dos produtos no painel.');
+                } else {
+                    alert('Não foi possível concluir a baixa do estoque no Firebase. O pedido não foi finalizado; tente novamente ou confira as permissões do Firebase.');
+                }
+                liberarTentativa();
+            }
+
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            document.getElementById('breadcrumb-slot').innerHTML = AuroraRender.breadcrumb([
+                { label: 'Home', href: 'index.html' },
+                { label: 'Sacola', href: 'carrinho.html' },
+                { label: 'Finalizar Pedido' }
+            ]);
+
+            const cfg = await carregarConfigAurora();
+
+            // Pré-carrega o cache normalizado usado pelo descontoService,
+            // incluindo as faixas progressivas de valor de compra.
+            if (window.ConfigService) {
+                try { await ConfigService.getSettings(true); } catch (e) {
+                    console.warn('Falha ao pré-carregar regras de desconto:', e);
+                }
+            }
+
+            if (cfg.name) {
+                document.getElementById('nomeLojaHeader').innerText = cfg.name;
+                document.getElementById('print-nome-loja').innerText = cfg.name.toUpperCase();
+            }
+            const logoUrlReal = cfg.logoUrl || cfg.logo;
+            if (logoUrlReal) {
+                const img = document.getElementById('abellaLogoImg');
+                img.src = resolverImg(logoUrlReal);
+                img.style.display = 'block';
+                document.getElementById('abellaLogoFallback').style.display = 'none';
+            }
+            if (cfg.bannerAtivo && cfg.bannerTexto) {
+                document.getElementById('banner').classList.remove('hidden');
+                document.getElementById('bannerTexto').innerText = cfg.bannerTexto;
+            }
+
+            await atualizarResumoAurora();
+
+            // Voltar para a sacola, alterar algo e retornar (ou mexer em outra aba) atualiza o resumo
+            let _resumoAgendado = false;
+            window.addEventListener('abella:cart-updated', () => {
+                if (_resumoAgendado || _finalizacaoEmAndamento) return;
+                _resumoAgendado = true;
+                requestAnimationFrame(() => { _resumoAgendado = false; atualizarResumoAurora(); });
+            });
+        });
+    </script>
+</body>
+</html>

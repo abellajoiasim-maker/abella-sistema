@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <style id="auth-guard-hide">html{visibility:hidden !important;}</style>
+    <meta charset="UTF-8">
+        <meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Dashboard de Pedidos & Romaneios • Abella Joias</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #070707;
+        }
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+        /* Custom Scrollbar para a lista de itens */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090909;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #222;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #caa85c;
+        }
+
+        /* Layout responsivo do módulo de pedidos. */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            overflow-x: hidden;
+        }
+
+        input, textarea, select, button {
+            max-width: 100%;
+        }
+
+        .modal-pedido-shell {
+            width: min(96vw, 1100px);
+            max-width: 1100px;
+            max-height: calc(100dvh - 2rem);
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: clamp(1rem, 2vw, 1.5rem);
+        }
+
+        .modal-pedido-shell > * {
+            min-width: 0;
+        }
+
+        @media (max-width: 767px) {
+            body {
+                padding: 0.75rem;
+            }
+
+            .modal-pedido-shell {
+                width: 100%;
+                max-height: calc(100dvh - 1rem);
+                border-radius: 1rem;
+                padding: 0.875rem;
+                margin: 0.5rem 0;
+            }
+
+            .modal-pedido-shell .flex.items-center.justify-between {
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+
+            .modal-pedido-shell h3 {
+                line-height: 1.35;
+            }
+
+            .modal-pedido-shell h4 > span:last-child {
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                gap: 0.4rem;
+            }
+
+            .modal-pedido-shell .grid-cols-3 {
+                grid-template-columns: minmax(0, 1fr) !important;
+            }
+
+            .modal-pedido-shell .grid-cols-3 > .col-span-2 {
+                grid-column: span 1 / span 1;
+            }
+
+            .modal-pedido-shell .grid-cols-2 {
+                grid-template-columns: repeat(1, minmax(0, 1fr));
+            }
+
+            .modal-pedido-shell .border-t.pt-4 {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.75rem;
+            }
+
+            .modal-pedido-shell .border-t.pt-4 > button,
+            .modal-pedido-shell .border-t.pt-4 > div,
+            .modal-pedido-shell .border-t.pt-4 > div > button {
+                width: 100%;
+            }
+
+            .modal-pedido-shell .border-t.pt-4 > div {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (min-width: 768px) and (max-width: 1100px) {
+            .modal-pedido-shell {
+                width: 94vw;
+            }
+        }
+
+        @media (min-width: 1280px) {
+            .modal-pedido-shell {
+                width: min(92vw, 1100px);
+            }
+        }
+    </style>
+
+
+</head>
+<body class="bg-zinc-950 text-zinc-100 p-4 md:p-6 min-h-screen">
+
+    <!-- Container Principal (Empilha o Cabeçalho e a Lista de Pedidos) -->
+    <div class="max-w-7xl mx-auto flex flex-col gap-6">
+
+        <!-- CABEÇALHO / MENU SUPERIOR DO DASHBOARD -->
+        <div class="w-full bg-zinc-900/50 p-6 rounded-2xl border border-zinc-800/80 backdrop-blur-md flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            
+            <!-- Esquerda: Título, Subtítulo e Ações Rápidas -->
+            <div>
+                <h2 class="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+                    <span class="text-[#caa85c]">📦</span> Dashboard de Pedidos & Romaneios
+                </h2>
+                <p class="text-xs text-zinc-400 mt-1">Monitore faturamento, altere o status logístico e gerencie guias de expedição no bruto em tempo real.</p>
+                
+                <!-- Ações rápidas (Pedido Avulso e Guia) -->
+                <div class="flex items-center gap-3 mt-3 flex-wrap">
+                    <button onclick="abrirModalPedidoAvulso()" class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider bg-[#caa85c] hover:bg-[#b5944f] text-black px-3 py-1.5 rounded-lg transition-all shadow-md">
+                        ➕ Criar Pedido Avulso
+                    </button>
+                    <a href="guia-entrega.html" target="_blank" class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-emerald-400 hover:text-emerald-300 transition-colors">
+                        🚚 Criar Guia de Entrega Avulsa ➔
+                    </a>
+                    <a href="etiqueta-avulsa.html" target="_blank" class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-sky-400 hover:text-sky-300 transition-colors">
+                        🏷️ Criar Etiqueta Avulsa (A6) ➔
+                    </a>
+                    <a href="declaracao-conteudo-avulsa.html" target="_blank" class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-violet-400 hover:text-violet-300 transition-colors">
+                        📄 Criar Declaração de Conteúdo Avulsa (A5) ➔
+                    </a>
+                </div>
+            </div>
+        </div> <!-- FECHAMENTO DO BLOCO DA ESQUERDA -->
+
+        <!-- Direita: Filtros e Botão Sair -->
+        <div class="flex flex-wrap items-center gap-3">
+            <div class="flex flex-wrap gap-1.5 bg-black/40 p-1 rounded-xl border border-zinc-800" id="botoes-filtro-pedidos">
+                <button id="filter-ped-todos" onclick="mudarFiltroStatusPedido('Todos')" class="btn-filtro-pedido px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all bg-[#caa85c] text-black">Todos</button>
+                <button id="filter-ped-sacola" onclick="mudarFiltroStatusPedido('Sacola')" class="btn-filtro-pedido px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all text-zinc-400 hover:text-white">🛍️ Sacolas</button>
+                <button id="filter-ped-novo" onclick="mudarFiltroStatusPedido('Novo')" class="btn-filtro-pedido px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all text-zinc-400 hover:text-white">Novos</button>
+                <button id="filter-ped-aprovado" onclick="mudarFiltroStatusPedido('Aprovado')" class="btn-filtro-pedido px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all text-zinc-400 hover:text-white">Aprovados</button>
+                <button id="filter-ped-entregue" onclick="mudarFiltroStatusPedido('Entregue')" class="btn-filtro-pedido px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all text-zinc-400 hover:text-white">Entregues</button>
+                <button id="filter-ped-cancelado" onclick="mudarFiltroStatusPedido('Cancelado')" class="btn-filtro-pedido px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all text-zinc-400 hover:text-white">Cancelados</button>
+            </div>
+            
+            <button onclick="AuthGuard.logout()" class="shrink-0 h-9 px-4 rounded-lg border border-zinc-800 flex items-center justify-center text-[10px] uppercase font-black tracking-wider text-zinc-400 hover:text-rose-400 hover:border-rose-900 transition-colors">
+                Sair
+            </button>
+        </div>
+
+    </div> <!-- FECHAMENTO DO CABEÇALHO -->
+
+    <!-- CONTAINER DA LISTA DE PEDIDOS -->
+    <div id="lista-pedidos-container" class="w-full flex flex-col gap-4">
+        <!-- Os cards dos pedidos serão injetados aqui via JS -->
+    </div>
+
+</div> <!-- FECHAMENTO DO CONTAINER PRINCIPAL -->
+
+        <div id="loading" class="text-center py-16 text-zinc-500 text-xs uppercase tracking-widest font-mono animate-pulse">
+            ⏳ Mapeando registros de ordens de compra...
+        </div>
+        
+        <div id="container-pedidos" class="grid grid-cols-1 gap-3 text-left"></div>
+    </div>
+
+    <div id="modalEditarPedido" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 z-50 overflow-y-auto">
+        <div class="modal-pedido-shell bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl space-y-5 my-8 text-white relative">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                <h3 class="text-xs font-black text-[#caa85c] uppercase font-mono tracking-wider flex items-center gap-1.5">
+                    ✏️ Editar Pedido & Fluxo Físico
+                    <span id="editPedidoNumero" class="text-zinc-500 normal-case font-mono text-[10px]"></span>
+                </h3>
+                <button onclick="fecharModalEditarPedido()" class="text-zinc-400 hover:text-white text-2xl font-light transition-colors leading-none">&times;</button>
+            </div>
+
+            <input type="hidden" id="editPedidoId">
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+               <div class="space-y-3 bg-black/20 p-3 rounded-xl border border-zinc-800/40">
+    <h4 class="text-[10px] font-black text-zinc-400 uppercase tracking-wider border-b border-zinc-800/60 pb-1">👤 Dados do Cliente</h4>
+    <div>
+        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Nome do Cliente</label>
+        <input type="text" id="editPedidoCliente" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors">
+    </div>
+    <div>
+        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">WhatsApp / Contato</label>
+        <input type="text" id="editPedidoContato" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs font-mono text-white outline-none focus:border-[#caa85c] transition-colors">
+    </div>
+    <!-- NOVO CAMPO ADICIONADO ABAIXO -->
+    <div>
+        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Cidade / Estado (Cliente)</label>
+        <input type="text" id="editPedidoCidadeCliente" placeholder="Ex: Limeira - SP" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors">
+    </div>
+    <div>
+        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Forma de Pagamento</label>
+        <input type="text" id="editPedidoPagamento" placeholder="Ex: PIX" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors">
+    </div>
+    <div>
+        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Observações</label>
+        <textarea id="editPedidoObservacoes" rows="2" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors resize-none"></textarea>
+    </div>
+</div>
+
+                <div class="space-y-3 bg-black/20 p-3 rounded-xl border border-zinc-800/40">
+                    <h4 class="text-[10px] font-black text-zinc-400 uppercase tracking-wider border-b border-zinc-800/60 pb-1">📍 Local de Entrega / Galvânica</h4>
+                    <div>
+                        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Nome do Destinatário / Galvânica</label>
+                        <input type="text" id="editEntregaNome" placeholder="Ex: Galvânica X" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors">
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="col-span-2">
+                            <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Endereço</label>
+                            <input type="text" id="editEntregaEndereco" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Número</label>
+                            <input type="text" id="editEntregaNumero" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Bairro</label>
+                            <input type="text" id="editEntregaBairro" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Cidade / Estado</label>
+                            <input type="text" id="editEntregaCidade" placeholder="Ex: Limeira - SP" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-2 pt-1">
+                <h4 class="text-[10px] font-black text-zinc-400 uppercase tracking-wider border-b border-zinc-800 pb-1 flex justify-between items-center">
+                    <span>💍 Itens e Peças no Pedido</span>
+                    <span class="flex items-center gap-3">
+                        <span id="contadorItensModal" class="text-[9px] font-mono text-zinc-500 normal-case">0 itens</span>
+                        <button onclick="mostrarFormAdicionarItem()" class="text-[9px] font-mono bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-[#caa85c] px-2 py-1 rounded-lg normal-case transition-all">+ Adicionar Item</button>
+                    </span>
+                </h4>
+
+                <div id="formAdicionarItem" class="hidden bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-2">
+                    <div class="relative">
+                        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">🔎 Buscar no catálogo (nome ou SKU)</label>
+                        <input type="text" id="buscaProdutoCatalogo" placeholder="Digite para buscar produtos cadastrados..." autocomplete="off" class="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-[#caa85c]">
+                        <div id="resultadosBuscaCatalogo" class="hidden absolute z-10 left-0 right-0 mt-1 bg-zinc-900 border border-zinc-700 rounded-lg max-h-56 overflow-y-auto shadow-2xl"></div>
+                        <p id="statusBuscaCatalogo" class="text-[9px] text-zinc-600 font-mono mt-1"></p>
+                    </div>
+
+                    <div class="border-t border-zinc-800/60 pt-2">
+                        <p class="text-[9px] font-mono text-zinc-500 uppercase mb-2">Ou preencha manualmente (peça avulsa fora do catálogo)</p>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+                            <input type="text" id="novoItemNome" placeholder="Nome do item" class="col-span-2 md:col-span-1 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-[#caa85c]">
+                            <input type="text" id="novoItemSku" placeholder="SKU" class="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-[#caa85c]">
+                            <input type="number" id="novoItemPreco" placeholder="Preço unit. (R$)" step="0.01" min="0" class="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-[#caa85c]">
+                            <input type="number" id="novoItemPeso" placeholder="Peso (g)" step="0.01" min="0" class="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-[#caa85c]">
+                            <input type="number" id="novoItemQtd" placeholder="Qtd" min="1" value="1" class="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-[#caa85c]">
+                            <input type="text" id="novoItemImagem" placeholder="URL da imagem (opcional)" class="col-span-2 md:col-span-3 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-[#caa85c]">
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-2">
+                        <button onclick="ocultarFormAdicionarItem()" class="text-[10px] text-zinc-400 hover:text-white px-3 py-1.5 rounded-lg transition-all">Cancelar</button>
+                        <button onclick="confirmarAdicionarItem()" class="text-[10px] font-bold bg-[#caa85c] hover:bg-[#b5944f] text-black px-3 py-1.5 rounded-lg transition-all">Adicionar à Lista</button>
+                    </div>
+                </div>
+
+                <div id="editPedidoListaProdutos" class="border border-zinc-800/80 bg-zinc-950 rounded-xl p-2 max-h-[220px] overflow-y-auto space-y-1.5"></div>
+            </div>
+
+            <div class="bg-black/20 p-3 rounded-xl border border-zinc-800/40 space-y-2">
+                <h4 class="text-[10px] font-black text-zinc-400 uppercase tracking-wider border-b border-zinc-800/60 pb-1">💰 Resumo Financeiro</h4>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                    <div>
+                        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Total de Peças</label>
+                        <p id="editResumoPecas" class="font-bold text-zinc-200">0 pçs</p>
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Peso Total</label>
+                        <p id="editResumoPeso" class="font-bold text-zinc-200">0.00g</p>
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Subtotal</label>
+                        <p id="editResumoSubtotal" class="font-bold text-zinc-200">R$ 0,00</p>
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Total Final</label>
+                        <p id="editResumoTotal" class="font-black text-[#caa85c] text-sm">R$ 0,00</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 text-xs pt-1">
+                    <div>
+                        <label class="flex items-center justify-between mb-1">
+                            <span class="text-[9px] font-mono text-zinc-500 uppercase">Desconto</span>
+                            <span class="flex bg-zinc-950 border border-zinc-800 rounded-md overflow-hidden">
+                                <button type="button" id="editDescTipoBtn-valor" onclick="alterarTipoDescontoModal('valor')" class="px-2 py-0.5 text-[9px] font-black transition-colors">R$</button>
+                                <button type="button" id="editDescTipoBtn-percentual" onclick="alterarTipoDescontoModal('percentual')" class="px-2 py-0.5 text-[9px] font-black transition-colors">%</button>
+                            </span>
+                        </label>
+                        <input type="number" id="editPedidoDesconto" step="0.01" min="0" value="0" oninput="recalcularResumoFinanceiroModal()" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors">
+                        <input type="hidden" id="editPedidoDescontoTipo" value="valor">
+                        <p id="editDescontoValorCalculado" class="text-[9px] text-zinc-500 font-mono mt-1 hidden"></p>
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Frete (R$)</label>
+                        <input type="number" id="editPedidoFrete" step="0.01" min="0" value="0" oninput="recalcularResumoFinanceiroModal()" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors">
+                    </div>
+                </div>
+
+                <!-- Descontos e promoções aplicados no momento da compra. Somente leitura:
+                     eles vêm de ofertas/cupom/faixa de valor já resolvidos no checkout, e
+                     editar aqui não altera a regra de negócio, só o registro do pedido. -->
+                <div id="editPromoInfoBox" class="hidden border-t border-zinc-800/60 pt-2 mt-1 space-y-1 text-[10px]">
+                    <p class="text-[9px] font-mono text-zinc-500 uppercase mb-1">Descontos e promoções ativos na compra</p>
+                    <div id="editPromoOfertas" class="hidden flex justify-between text-emerald-400"><span>Desconto de ofertas/campanha</span><strong id="editPromoOfertasValor">-</strong></div>
+                    <div id="editPromoFaixa" class="hidden flex justify-between text-emerald-400"><span id="editPromoFaixaLabel">Desconto por faixa de valor</span><strong id="editPromoFaixaValor">-</strong></div>
+                    <div id="editPromoCupom" class="hidden flex justify-between text-emerald-400"><span id="editPromoCupomLabel">Cupom</span><strong id="editPromoCupomValor">-</strong></div>
+                </div>
+            </div>
+
+           <!-- Botões de Ação do Modal de Edição -->
+            <div class="flex items-center justify-between border-t border-zinc-800 pt-4 mt-2">
+                <button onclick="excluirPedidoCompleto()" class="bg-rose-950/20 hover:bg-rose-900/40 border border-rose-900/60 text-rose-400 font-bold px-3 py-2 rounded-xl text-[10px] transition-all uppercase font-mono tracking-wider">
+                    🚨 Excluir Pedido
+                </button>
+                <div class="flex gap-2">
+                    <button onclick="fecharModalEditarPedido()" class="border border-zinc-800 hover:bg-zinc-800 text-zinc-400 font-medium px-4 py-2 rounded-xl text-xs transition-all">Cancelar</button>
+                    <button onclick="salvarAlteracoesPedido()" class="bg-[#caa85c] hover:bg-[#b5944f] text-black font-black px-5 py-2 rounded-xl text-xs transition-all uppercase tracking-wider">Salvar Alterações</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CRIAR PEDIDO AVULSO -->
+    <div id="modalPedidoAvulso" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 z-50 overflow-y-auto">
+        <div class="modal-pedido-shell bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl space-y-5 my-8 text-white relative">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                <h3 class="text-xs font-black text-[#caa85c] uppercase font-mono tracking-wider flex items-center gap-1.5">
+                    ➕ Criar Novo Pedido Avulso
+                </h3>
+                <button onclick="fecharModalPedidoAvulso()" class="text-zinc-400 hover:text-white text-2xl font-light transition-colors leading-none">&times;</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Dados do Cliente -->
+                <div class="space-y-3 bg-black/20 p-3 rounded-xl border border-zinc-800/40">
+                    <h4 class="text-[10px] font-black text-zinc-400 uppercase tracking-wider border-b border-zinc-800/60 pb-1">👤 Dados do Cliente</h4>
+                    <div>
+                        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Nome do Cliente *</label>
+                        <input type="text" id="avulsoCliente" placeholder="Ex: João Silva" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">WhatsApp / Contato</label>
+                        <input type="text" id="avulsoContato" placeholder="Ex: (19) 99999-9999" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs font-mono text-white outline-none focus:border-[#caa85c] transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Cidade / Estado (Cliente)</label>
+                        <input type="text" id="avulsoCidadeCliente" placeholder="Ex: Limeira - SP" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Forma de Pagamento</label>
+                        <input type="text" id="avulsoPagamento" placeholder="Ex: PIX / Dinheiro / Cartão" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Observações</label>
+                        <textarea id="avulsoObservacoes" rows="2" placeholder="Observações do pedido..." class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors resize-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- Local de Entrega / Galvânica -->
+                <div class="space-y-3 bg-black/20 p-3 rounded-xl border border-zinc-800/40">
+                    <h4 class="text-[10px] font-black text-zinc-400 uppercase tracking-wider border-b border-zinc-800/60 pb-1">📍 Local de Entrega / Galvânica</h4>
+                    <div>
+                        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Nome do Destinatário / Galvânica</label>
+                        <input type="text" id="avulsoEntregaNome" placeholder="Ex: Galvânica X" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors">
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="col-span-2">
+                            <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Endereço</label>
+                            <input type="text" id="avulsoEntregaEndereco" placeholder="Rua / Av" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Número</label>
+                            <input type="text" id="avulsoEntregaNumero" placeholder="Nº" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Bairro</label>
+                            <input type="text" id="avulsoEntregaBairro" placeholder="Bairro" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Cidade / Estado</label>
+                            <input type="text" id="avulsoEntregaCidade" placeholder="Ex: Limeira - SP" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Itens do Pedido Avulso -->
+            <div class="space-y-2 pt-1">
+                <h4 class="text-[10px] font-black text-zinc-400 uppercase tracking-wider border-b border-zinc-800 pb-1 flex justify-between items-center">
+                    <span>💍 Itens e Peças no Pedido</span>
+                    <span class="flex items-center gap-3">
+                        <span id="contadorItensAvulso" class="text-[9px] font-mono text-zinc-500 normal-case">0 itens</span>
+                        <button onclick="mostrarFormAdicionarItemAvulso()" class="text-[9px] font-mono bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-[#caa85c] px-2 py-1 rounded-lg normal-case transition-all">+ Adicionar Item</button>
+                    </span>
+                </h4>
+
+                <div id="formAdicionarItemAvulso" class="hidden bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-2">
+                    <div class="relative">
+                        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">🔎 Buscar no catálogo (nome ou SKU)</label>
+                        <input type="text" id="buscaProdutoCatalogoAvulso" placeholder="Digite para buscar produtos cadastrados..." autocomplete="off" class="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-[#caa85c]">
+                        <div id="resultadosBuscaCatalogoAvulso" class="hidden absolute z-10 left-0 right-0 mt-1 bg-zinc-900 border border-zinc-700 rounded-lg max-h-56 overflow-y-auto shadow-2xl"></div>
+                        <p id="statusBuscaCatalogoAvulso" class="text-[9px] text-zinc-600 font-mono mt-1"></p>
+                    </div>
+
+                    <div class="border-t border-zinc-800/60 pt-2">
+                        <p class="text-[9px] font-mono text-zinc-500 uppercase mb-2">Ou preencha manualmente (peça avulsa fora do catálogo)</p>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+                            <input type="text" id="novoItemNomeAvulso" placeholder="Nome do item" class="col-span-2 md:col-span-1 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-[#caa85c]">
+                            <input type="text" id="novoItemSkuAvulso" placeholder="SKU" class="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-[#caa85c]">
+                            <input type="number" id="novoItemPrecoAvulso" placeholder="Preço unit. (R$)" step="0.01" min="0" class="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-[#caa85c]">
+                            <input type="number" id="novoItemPesoAvulso" placeholder="Peso (g)" step="0.01" min="0" class="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-[#caa85c]">
+                            <input type="number" id="novoItemQtdAvulso" placeholder="Qtd" min="1" value="1" class="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-[#caa85c]">
+                            <input type="text" id="novoItemImagemAvulso" placeholder="URL da imagem (opcional)" class="col-span-2 md:col-span-3 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-[#caa85c]">
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-2">
+                        <button onclick="ocultarFormAdicionarItemAvulso()" class="text-[10px] text-zinc-400 hover:text-white px-3 py-1.5 rounded-lg transition-all">Cancelar</button>
+                        <button onclick="confirmarAdicionarItemAvulso()" class="text-[10px] font-bold bg-[#caa85c] hover:bg-[#b5944f] text-black px-3 py-1.5 rounded-lg transition-all">Adicionar à Lista</button>
+                    </div>
+                </div>
+
+                <div id="avulsoListaProdutos" class="border border-zinc-800/80 bg-zinc-950 rounded-xl p-2 max-h-[220px] overflow-y-auto space-y-1.5"></div>
+            </div>
+
+            <!-- Resumo Financeiro -->
+            <div class="bg-black/20 p-3 rounded-xl border border-zinc-800/40 space-y-2">
+                <h4 class="text-[10px] font-black text-zinc-400 uppercase tracking-wider border-b border-zinc-800/60 pb-1">💰 Resumo Financeiro</h4>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                    <div>
+                        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Total de Peças</label>
+                        <p id="avulsoResumoPecas" class="font-bold text-zinc-200">0 pçs</p>
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Peso Total</label>
+                        <p id="avulsoResumoPeso" class="font-bold text-zinc-200">0.00g</p>
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Subtotal</label>
+                        <p id="avulsoResumoSubtotal" class="font-bold text-zinc-200">R$ 0,00</p>
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Total Final</label>
+                        <p id="avulsoResumoTotal" class="font-black text-[#caa85c] text-sm">R$ 0,00</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 text-xs pt-1">
+                    <div>
+                        <label class="flex items-center justify-between mb-1">
+                            <span class="text-[9px] font-mono text-zinc-500 uppercase">Desconto</span>
+                            <span class="flex bg-zinc-950 border border-zinc-800 rounded-md overflow-hidden">
+                                <button type="button" id="avulsoDescTipoBtn-valor" onclick="alterarTipoDescontoAvulso('valor')" class="px-2 py-0.5 text-[9px] font-black transition-colors">R$</button>
+                                <button type="button" id="avulsoDescTipoBtn-percentual" onclick="alterarTipoDescontoAvulso('percentual')" class="px-2 py-0.5 text-[9px] font-black transition-colors">%</button>
+                            </span>
+                        </label>
+                        <input type="number" id="avulsoDesconto" step="0.01" min="0" value="0" oninput="recalcularResumoFinanceiroAvulso()" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors">
+                        <input type="hidden" id="avulsoDescontoTipo" value="valor">
+                        <p id="avulsoDescontoValorCalculado" class="text-[9px] text-zinc-500 font-mono mt-1 hidden"></p>
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-mono text-zinc-500 uppercase mb-1">Frete (R$)</label>
+                        <input type="number" id="avulsoFrete" step="0.01" min="0" value="0" oninput="recalcularResumoFinanceiroAvulso()" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#caa85c] transition-colors">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botões de Ação do Pedido Avulso -->
+            <div class="flex items-center justify-end gap-2 border-t border-zinc-800 pt-4 mt-2">
+                <button onclick="fecharModalPedidoAvulso()" class="border border-zinc-800 hover:bg-zinc-800 text-zinc-400 font-medium px-4 py-2 rounded-xl text-xs transition-all">Cancelar</button>
+                <button onclick="salvarNovoPedidoAvulso()" class="bg-[#caa85c] hover:bg-[#b5944f] text-black font-black px-5 py-2 rounded-xl text-xs transition-all uppercase tracking-wider">Criar Pedido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL EMITIR ROMANEIO COMERCIAL -->
+    <div id="modalRomaneioMenu" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl text-white space-y-4">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                <h3 class="text-xs font-black text-[#caa85c] uppercase font-mono tracking-wider">🖨️ Emitir Romaneio Comercial</h3>
+                <button onclick="fecharModalRomaneio()" class="text-zinc-400 hover:text-white text-2xl font-light leading-none">&times;</button>
+            </div>
+            <p class="text-xs text-zinc-400">Selecione o modelo estrutural de romaneio de impressão para enviar à produção ou conferência:</p>
+            <input type="hidden" id="romaneioPedidoId">
+            
+            <div class="grid grid-cols-1 gap-2 font-mono text-[11px]">
+                <div class="text-[9px] text-zinc-500 font-bold uppercase tracking-widest mt-1">📋 Modelos em Lista Completa</div>
+                <button onclick="gerarRomaneio('lista', 'conferencia')" class="w-full bg-zinc-950 border border-zinc-800 hover:border-zinc-700 hover:bg-zinc-900 text-left px-3 py-2.5 rounded-xl flex justify-between items-center transition-all group">
+                    <span>Lista Conferência <span class="text-zinc-500 group-hover:text-zinc-400">(Cliente, SKU, Nome, Qtd)</span></span> <span class="text-[#caa85c]">➔</span>
+                </button>
+                <button onclick="gerarRomaneio('lista', 'financeiro')" class="w-full bg-zinc-950 border border-zinc-800 hover:border-zinc-700 hover:bg-zinc-900 text-left px-3 py-2.5 rounded-xl flex justify-between items-center transition-all group">
+                    <span>Lista Financeiro <span class="text-zinc-500 group-hover:text-zinc-400">(Completo + Financeiro)</span></span> <span class="text-[#caa85c]">➔</span>
+                </button>
+                <button onclick="gerarRomaneio('lista', 'foto')" class="w-full bg-zinc-950 border border-zinc-800 hover:border-zinc-700 hover:bg-zinc-900 text-left px-3 py-2.5 rounded-xl flex justify-between items-center transition-all group">
+                    <span>Lista Financeiro + Foto do Produto</span> <span class="text-[#caa85c]">➔</span>
+                </button>
+                
+                <div class="text-[9px] text-zinc-500 font-bold uppercase tracking-widest mt-2">📊 Modelos em Grade Visual (Cards)</div>
+                <button onclick="gerarRomaneio('grade', 'conferencia')" class="w-full bg-zinc-950 border border-zinc-800 hover:border-zinc-700 hover:bg-zinc-900 text-left px-3 py-2.5 rounded-xl flex justify-between items-center transition-all group">
+                    <span>Grade Conferência <span class="text-zinc-500 group-hover:text-zinc-400">(Cards sem preços)</span></span> <span class="text-[#caa85c]">➔</span>
+                </button>
+                <button onclick="gerarRomaneio('grade', 'financeiro')" class="w-full bg-zinc-950 border border-zinc-800 hover:border-zinc-700 hover:bg-zinc-900 text-left px-3 py-2.5 rounded-xl flex justify-between items-center transition-all group">
+                    <span>Grade Financeiro <span class="text-zinc-500 group-hover:text-zinc-400">(Cards Completos)</span></span> <span class="text-[#caa85c]">➔</span>
+                </button>
+                <button onclick="gerarRomaneio('grade', 'foto')" class="w-full bg-zinc-950 border border-zinc-800 hover:border-zinc-700 hover:bg-zinc-900 text-left px-3 py-2.5 rounded-xl flex justify-between items-center transition-all group">
+                    <span>Grade Financeiro + Foto do Produto</span> <span class="text-[#caa85c]">➔</span>
+                </button>
+                
+                <div class="text-[9px] text-zinc-500 font-bold uppercase tracking-widest mt-2">🖨️ Romaneio Bruto (Legado)</div>
+                <button onclick="gerarRomaneioPDFLegado()" class="w-full bg-zinc-950 border border-rose-950/40 hover:border-rose-900/60 hover:bg-zinc-900 text-left px-3 py-2.5 rounded-xl flex justify-between items-center transition-all text-zinc-300">
+                    <span>Guia de Expedição Térmica 80mm</span> <span class="text-amber-500">➔</span>
+                </button>
+
+                <div class="text-[9px] text-zinc-500 font-bold uppercase tracking-widest mt-2">🚚 Etiqueta de Entrega</div>
+                <button onclick="gerarGuiaEntrega()" class="w-full bg-zinc-950 border border-emerald-950/40 hover:border-emerald-800/60 hover:bg-zinc-900 text-left px-3 py-2.5 rounded-xl flex justify-between items-center transition-all text-zinc-300">
+                    <span>Guia de Entrega A6 <span class="text-zinc-500">(Cliente, Destinatário, Endereço)</span></span> <span class="text-emerald-500">➔</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/firebase/firebase-config.js"></script>
+    <script src="js/auth-guard.js"></script>
+    <script src="../js/utils/money.js"></script>
+    <script src="../js/utils/pedido-calculo.js"></script>
+    <script src="../js/utils/image-helper.js"></script>
+    <script src="../js/services/pedidoService.js"></script>
+
+    <script>
+        // Cache Unificado e Estados Globais Protegidos
+        var _PEDIDOS_CACHE = {};
+        var _statusFiltroAtual = "Todos";
+
+        // Data/hora do pedido, tentando todos os campos possíveis dependendo
+        // de como o pedido foi criado (checkout do cliente x avulso pelo
+        // painel) — sem isso, pedidos com formatos de ID diferentes (ex.:
+        // "PED-172..." do checkout x chave automática "-Nabc..." do avulso)
+        // não ordenam corretamente juntos numa mesma linha do tempo.
+        function obterTimestampPedido(p, id) {
+            if (p && Number.isFinite(Number(p.timestamp))) return Number(p.timestamp);
+            const camposData = [p?.criadoEm, p?.dataCriacao, p?.data];
+            for (const valor of camposData) {
+                if (!valor) continue;
+                const t = Date.parse(valor);
+                if (Number.isFinite(t)) return t;
+            }
+            // Chaves no formato "PED-<epoch>" (geradas no checkout do cliente)
+            // carregam o timestamp dentro do próprio texto do ID.
+            const match = String(id || '').match(/PED-(\d{10,})/);
+            if (match) return Number(match[1]);
+            return 0;
+        }
+
+        // Número de exibição do pedido ("Nº ..."). Prioriza o idPedido salvo;
+        // sem ele, evita mostrar fragmentos da chave automática do Firebase
+        // (que podem sair com letras/underscore, tipo "Etxn_x") e usa o
+        // timestamp disponível pra montar um número limpo.
+        function obterNumeroExibicaoPedido(p, id) {
+            if (p && p.idPedido) return p.idPedido;
+            if (/^PED-\d+$/.test(id)) return id;
+            const ts = obterTimestampPedido(p, id);
+            if (ts > 0) return 'PED-' + String(ts).slice(-6);
+            return id.substring(id.length - 6);
+        }
+
+        // Texto vindo do cliente/catálogo precisa ser escapado antes de entrar em innerHTML
+        // (qualquer pessoa consegue gravar um pedido: sem isso um nome com <script> rodava no painel).
+        const esc = (v) => window.PedidoCalculo.esc(v);
+        // "Cancelado - estoque não confirmado" e similares contam como Cancelado nos filtros/cores
+        function statusBase(p) {
+            const st = String((p && p.status) || 'Novo');
+            return st.indexOf('Cancelado') === 0 ? 'Cancelado' : st;
+        }
+
+        // Fallback robusto e nativo de formatação financeira caso a classe externa falhe
+        const formatarMoeda = (valor) => {
+            if (window.MoneyUtils && typeof window.MoneyUtils.format === 'function') {
+                return window.MoneyUtils.format(valor);
+            }
+            return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor || 0);
+        };
+
+        document.addEventListener('DOMContentLoaded', () => { 
+            carregarPainelPedidos(); 
+
+            var _debounceBusca = null;
+            var campoBusca = document.getElementById('buscaProdutoCatalogo');
+            if (campoBusca) {
+                campoBusca.addEventListener('input', function() {
+                    clearTimeout(_debounceBusca);
+                    var valor = this.value;
+                    _debounceBusca = setTimeout(function() { buscarProdutoCatalogo(valor); }, 250);
+                });
+            }
+
+            document.addEventListener('click', function(e) {
+                var container = document.getElementById('resultadosBuscaCatalogo');
+                var campo = document.getElementById('buscaProdutoCatalogo');
+                if (!container || !campo) return;
+                if (e.target !== campo && !container.contains(e.target)) {
+                    container.classList.add('hidden');
+                }
+            });
+        });
+
+        async function carregarPainelPedidos() {
+            const container = document.getElementById('container-pedidos');
+            const loading = document.getElementById('loading');
+            
+            container.innerHTML = '';
+            loading.classList.remove('hidden');
+
+            try {
+                if (!window.pedidoService) {
+                    throw new Error("Instância corporativa 'pedidoService' indisponível no escopo global.");
+                }
+
+                const pedidos = await window.pedidoService.listarTodos();
+                loading.classList.add('hidden');
+
+                _PEDIDOS_CACHE = pedidos || {};
+                const keys = Object.keys(_PEDIDOS_CACHE).sort((a, b) =>
+                    obterTimestampPedido(_PEDIDOS_CACHE[b], b) - obterTimestampPedido(_PEDIDOS_CACHE[a], a)
+                );
+
+                if (keys.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-zinc-500 text-xs italic py-12 text-center bg-zinc-900/20 rounded-2xl border border-zinc-800/80 font-mono">
+                            Nenhum romaneio de compra registrado no banco de dados.
+                        </div>`;
+                    return;
+                }
+
+                const keysFiltradas = keys.filter(id => {
+                    if (_statusFiltroAtual === 'Todos') return true;
+                    const p = _PEDIDOS_CACHE[id];
+                    return statusBase(p) === _statusFiltroAtual;
+                });
+
+                if (keysFiltradas.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-zinc-500 text-xs italic py-12 text-center bg-zinc-900/20 rounded-2xl border border-zinc-800/80 font-mono">
+                            Nenhum pedido localizado para o filtro selecionado: "${_statusFiltroAtual}".
+                        </div>`;
+                    return;
+                }
+
+                keysFiltradas.forEach(id => {
+                    const p = _PEDIDOS_CACHE[id];
+                    const div = document.createElement('div');
+                    div.className = "bg-zinc-900/40 border border-zinc-800/70 rounded-2xl p-4 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 transition-all hover:border-zinc-700/80 hover:bg-zinc-900/60";
+                    
+                    let statusColor = "text-amber-400 bg-amber-500/10 border-amber-500/20";
+                    if (p.status === "Sacola") statusColor = "text-fuchsia-300 bg-fuchsia-500/10 border-fuchsia-500/30";
+                    if (p.status === "Aprovado") statusColor = "text-green-400 bg-green-500/10 border-green-500/20";
+                    if (p.status === "Entregue") statusColor = "text-blue-400 bg-blue-500/10 border-blue-500/20";
+                    if (statusBase(p) === "Cancelado") statusColor = "text-red-400 bg-red-500/10 border-red-500/20";
+
+                    const totalPecas = p.totalPecas || p.qtd || 0;
+                    const pesoTotal = parseFloat(p.pesoTotal || p.peso || 0);
+                    const faturamento = parseFloat(p.total || p.valorTotal || 0);
+
+                    div.innerHTML = `
+                        <div class="space-y-1 flex-1 min-w-0 w-full">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs text-white font-bold uppercase truncate max-w-[240px] block tracking-wide">${esc(p.cliente || p.nome || 'Cliente não identificado')}</span>
+                                <span class="text-[9px] px-2 py-0.5 rounded-full font-bold border uppercase tracking-wider ${statusColor}">${esc(p.status || 'Novo')}</span>
+                                <span class="text-[9px] font-mono text-[#caa85c] font-bold">
+                                    Nº ${esc(obterNumeroExibicaoPedido(p, id))}
+                                      </span>
+                            </div>
+                            <p class="text-[11px] text-zinc-400 font-mono truncate">
+                                ⚡ Contato: ${esc(p.whats || p.whatsapp || p.contato || 'Sem Contato')} | 
+                                Destino: ${esc(String(p.cidade || 'Limeira/SP').toUpperCase())} | 
+                                Pagamento: ${esc(String(p.formaPagamento || p.pagamento || 'Não Informada').toUpperCase())}
+                            </p>
+                            <p class="text-[11px] text-[#caa85c] font-bold font-mono">
+                                📦 Peças: ${totalPecas} u | Massa Bruta: ${pesoTotal.toFixed(2)}g | Faturamento: ${formatarMoeda(faturamento)}
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full lg:w-auto shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-zinc-800">
+                            <select onchange="alterarStatusPedidoUI('${id}', this.value)" class="bg-zinc-950 border border-zinc-800 text-zinc-300 text-[11px] px-2.5 py-1.5 rounded-xl font-bold outline-none focus:border-[#caa85c] cursor-pointer transition-colors w-full sm:w-auto">
+                                <option value="Sacola" ${p.status === 'Sacola' ? 'selected' : ''}>Sacola (não finalizada)</option>
+                                <option value="Novo" ${p.status === 'Novo' ? 'selected' : ''}>Novo</option>
+                                <option value="Aprovado" ${p.status === 'Aprovado' ? 'selected' : ''}>Aprovado</option>
+                                <option value="Entregue" ${p.status === 'Entregue' ? 'selected' : ''}>Entregue</option>
+                                <option value="Cancelado" ${p.status === 'Cancelado' ? 'selected' : ''}>Cancelado</option>
+                            </select>
+                            <div class="flex gap-1.5 w-full sm:w-auto">
+                                ${(function(){ var d = String(p.whats || p.whatsapp || p.contato || '').replace(/\D/g, ''); if (d.length < 10) return ''; if (d.length <= 11) d = '55' + d; var txt = p.status === 'Sacola' ? 'Olá ' + (p.cliente || p.nome || '') + '! Vi que você montou uma sacola na Abella Joias. Posso te ajudar a finalizar?' : 'Olá ' + (p.cliente || p.nome || '') + '!'; return '<a href="https://wa.me/' + d + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener" class="flex-1 sm:flex-none text-center bg-emerald-900/30 hover:bg-emerald-900/60 border border-emerald-700/50 text-emerald-300 font-bold text-[11px] px-3 py-1.5 rounded-xl transition-all">💬 WhatsApp</a>'; })()}
+                                <button onclick="abrirModalEditarPedido('${id}')" class="flex-1 sm:flex-none bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-bold text-[11px] px-3 py-1.5 rounded-xl transition-all">✏️ Editar</button>
+                                <button onclick="abrirMenuRomaneio('${id}')" class="flex-1 sm:flex-none bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-bold text-[11px] px-3 py-1.5 rounded-xl transition-all">🖨️ Romaneio</button>
+                                <button onclick="deletarPedidoUI('${id}')" class="bg-rose-950/20 hover:bg-rose-950/50 border border-rose-900/40 text-rose-400 font-bold text-[11px] px-2.5 py-1.5 rounded-xl transition-all">Deletar</button>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+            } catch(e) { 
+                console.error("Erro operacional no carregamento do painel:", e); 
+                loading.innerText = "❌ Falha operacional severa ao processar painel de compras do banco."; 
+            }
+        }
+
+        async function alterarStatusPedidoUI(id, valor) {
+            try {
+                if (window.pedidoService && typeof window.pedidoService.atualizarStatus === 'function') {
+                    await window.pedidoService.atualizarStatus(id, valor);
+                } else {
+                    if (!window.db) throw new Error("Referência de banco global 'window.db' não mapeada.");
+                    const path = (typeof window.getAbellaPath === 'function') ? window.getAbellaPath('orders') : 'abella/orders';
+                    await window.db.ref(path + '/' + id).update({ status: valor });
+                }
+                _PEDIDOS_CACHE[id].status = valor;
+                await carregarPainelPedidos();
+            } catch(error) {
+                console.error("Falha ao atualizar status do pedido:", error);
+                alert("Erro ao sincronizar novo status com o banco.");
+            }
+        }
+
+        async function deletarPedidoUI(id) {
+            if (confirm("Deseja expurgar permanentemente esta ordem de compra do histórico remoto do Firebase?")) {
+                try {
+                    if (!window.db) throw new Error("Referência de banco global 'window.db' não mapeada.");
+                    const path = (typeof window.getAbellaPath === 'function') ? window.getAbellaPath('orders') : 'abella/orders';
+                    await window.db.ref(path + '/' + id).remove();
+                    await carregarPainelPedidos();
+                } catch(error) {
+                    console.error("Erro ao remover registro:", error);
+                    alert("Falha operacional ao excluir do banco de dados.");
+                }
+            }
+        }
+
+        function mudarFiltroStatusPedido(status) {
+            _statusFiltroAtual = status;
+            document.querySelectorAll('.btn-filtro-pedido').forEach(function(btn) {
+                btn.className = "btn-filtro-pedido px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all text-zinc-400 hover:text-white";
+            });
+            
+            var mapaId = { 'Todos': 'todos', 'Sacola': 'sacola', 'Novo': 'novo', 'Aprovado': 'aprovado', 'Entregue': 'entregue', 'Cancelado': 'cancelado' };
+            var btnAtivo = document.getElementById('filter-ped-' + (mapaId[status] || 'todos'));
+            if (btnAtivo) {
+                btnAtivo.className = "btn-filtro-pedido px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all bg-[#caa85c] text-black";
+            }
+            carregarPainelPedidos();
+        }
+
+        function normalizarItensPedido(p) {
+            var lista = p.itens || p.produtos || [];
+            if (typeof lista === 'object' && !Array.isArray(lista)) lista = Object.values(lista);
+            // O checkout do cliente grava o identificador do produto em "id",
+            // não em "sku". Normaliza aqui para o SKU aparecer no modal e na impressão.
+            lista = lista.map(function(item) {
+                item.sku = item.sku || item.id || item.codigo || '-';
+                return item;
+            });
+            // Ordena por SKU em ordem alfabética crescente (usado no modal e no romaneio).
+            lista.sort(function(a, b) {
+                return String(a.sku).localeCompare(String(b.sku), 'pt-BR', { numeric: true, sensitivity: 'base' });
+            });
+            return lista;
+        }
+
+        // Estiliza os botões R$/% do seletor de tipo de desconto, marcando
+        // como ativo o que corresponde ao tipo atualmente selecionado.
+        function estilizarBotoesTipoDesconto(prefixoId, tipoAtivo) {
+            ['valor', 'percentual'].forEach(function(tipo) {
+                var btn = document.getElementById(prefixoId + '-' + tipo);
+                if (!btn) return;
+                if (tipo === tipoAtivo) {
+                    btn.className = "px-2 py-0.5 text-[9px] font-black transition-colors bg-[#caa85c] text-black";
+                } else {
+                    btn.className = "px-2 py-0.5 text-[9px] font-black transition-colors text-zinc-400 hover:text-white";
+                }
+            });
+        }
+
+        // Converte o valor digitado no campo de desconto (que pode ser um
+        // valor fixo em R$ ou uma porcentagem) no valor final em R$ a ser
+        // abatido do subtotal. Nunca deixa o desconto ultrapassar o subtotal.
+        function calcularValorDesconto(inputValor, tipo, subtotal) {
+            var num = parseFloat(inputValor) || 0;
+            if (num < 0) num = 0;
+            var valorFinal = (tipo === 'percentual') ? (subtotal * (num / 100)) : num;
+            return Math.min(Math.max(0, valorFinal), subtotal);
+        }
+
+        function calcularTotaisItens(itens) {
+            var subtotal = 0, totalPecas = 0, pesoTotal = 0;
+            itens.forEach(function(it) {
+                var preco = parseFloat(it.precoFinal || it.price || it.preco || 0);
+                var qtd = parseInt(it.quantidade || 1);
+                var peso = parseFloat(it.peso || it.weight || 0);
+                subtotal += (preco * qtd);
+                totalPecas += qtd;
+                pesoTotal += (peso * qtd);
+            });
+            return { subtotal: subtotal, totalPecas: totalPecas, pesoTotal: pesoTotal };
+        }
+
+        function abrirModalEditarPedido(id) {
+            var p = _PEDIDOS_CACHE[id];
+            if (!p) return;
+
+            // Normaliza itens uma única vez no cache local para permitir edição livre (add/remover/qtd) antes de salvar
+            p.itens = normalizarItensPedido(p);
+            p.produtos = p.itens;
+
+            // Normaliza entrega: no banco é um objeto {nome, endereco, numero, bairro, cidade}.
+            // Se vier como string legada, joga tudo no campo de endereço para não perder o dado.
+            // O checkout do cliente grava a entrega em outro campo/formato:
+            // enderecoEntrega: {local, rua, numero, bairro, cidade}. Mapeia para o
+            // formato interno (nome/endereco) antes de cair nos defaults vazios.
+            // 1. Normaliza e recupera o objeto de entrega antes de usar
+var entrega = p.entrega;
+if (!entrega || typeof entrega !== 'object') {
+    var end = p.enderecoEntrega || {};
+    entrega = {
+        nome: end.local || '',
+        endereco: end.rua || (typeof p.entrega === 'string' ? p.entrega : ''),
+        numero: end.numero || '',
+        bairro: end.bairro || '',
+        cidade: end.cidade || p.cidade || ''
+    };
+}
+
+// 2. Preenche os campos do modal
+document.getElementById('editPedidoId').value = id;
+document.getElementById('editPedidoNumero').innerText = '#' + (p.numeroPedido || p.idPedido || id.substring(id.length - 6));
+document.getElementById('editPedidoCliente').value = p.cliente || p.nome || '';
+document.getElementById('editPedidoContato').value = p.whats || p.whatsapp || p.contato || '';
+
+// SEU AJUSTE AQUI:
+document.getElementById('editPedidoCidadeCliente').value = p.cidade || (entrega ? entrega.cidade : '') || '';
+
+document.getElementById('editPedidoPagamento').value = p.formaPagamento || '';
+document.getElementById('editPedidoObservacoes').value = p.observacoes || '';
+
+            document.getElementById('editEntregaNome').value = entrega.nome || '';
+            document.getElementById('editEntregaEndereco').value = entrega.endereco || '';
+            document.getElementById('editEntregaNumero').value = entrega.numero || '';
+            document.getElementById('editEntregaBairro').value = entrega.bairro || '';
+            document.getElementById('editEntregaCidade').value = entrega.cidade || p.cidade || '';
+
+            // Se o pedido já tem uma porcentagem de desconto salva (ex.: vindo do
+            // checkout do cliente ou de uma edição anterior), o campo abre no modo
+            // "%" mostrando esse percentual; caso contrário abre em "R$" com o
+            // valor absoluto já gravado.
+            var percentualExistente = parseFloat(p.percentualDesconto || p.percentualDescontoPix || 0);
+            var tipoDescontoInicial = (p.tipoDesconto === 'percentual' || percentualExistente > 0) ? 'percentual' : 'valor';
+            var valorCampoDesconto = tipoDescontoInicial === 'percentual'
+                ? percentualExistente
+                : Math.round((parseFloat(p.desconto || 0)) * 100) / 100;
+
+            document.getElementById('editPedidoDesconto').value = valorCampoDesconto;
+            document.getElementById('editPedidoDescontoTipo').value = tipoDescontoInicial;
+            estilizarBotoesTipoDesconto('editDescTipoBtn', tipoDescontoInicial);
+            document.getElementById('editPedidoFrete').value = parseFloat(p.frete || 0);
+
+            // Descontos e promoções ativos no momento da compra (ofertas/campanhas,
+            // faixa de valor, cupom). Ficavam salvos no pedido mas não apareciam em
+            // lugar nenhum do painel — só no romaneio impresso.
+            const descontoOfertasPedido = parseFloat(p.descontoOfertas || 0);
+            const descontoFaixaPedido = parseFloat(p.descontoFaixaValor || (p.descontoFaixa && p.descontoFaixa.desconto) || 0);
+            const faixaMinimoPedido = parseFloat((p.faixaValorAplicada) || (p.descontoFaixa && p.descontoFaixa.valorMinimo) || 0);
+            const descontoCupomPedido = parseFloat(p.descontoCupom || 0);
+            const cupomCodigoPedido = p.cupomAplicado || '';
+
+            const boxOfertas = document.getElementById('editPromoOfertas');
+            const boxFaixa = document.getElementById('editPromoFaixa');
+            const boxCupom = document.getElementById('editPromoCupom');
+
+            boxOfertas.classList.toggle('hidden', descontoOfertasPedido <= 0.001);
+            if (descontoOfertasPedido > 0.001) {
+                document.getElementById('editPromoOfertasValor').innerText = `- ${formatarMoeda(descontoOfertasPedido)}`;
+            }
+
+            boxFaixa.classList.toggle('hidden', descontoFaixaPedido <= 0.001);
+            if (descontoFaixaPedido > 0.001) {
+                document.getElementById('editPromoFaixaLabel').innerText = faixaMinimoPedido > 0
+                    ? `Desconto por faixa de valor (compra acima de ${formatarMoeda(faixaMinimoPedido)})`
+                    : 'Desconto por faixa de valor';
+                document.getElementById('editPromoFaixaValor').innerText = `- ${formatarMoeda(descontoFaixaPedido)}`;
+            }
+
+            boxCupom.classList.toggle('hidden', descontoCupomPedido <= 0.001);
+            if (descontoCupomPedido > 0.001) {
+                document.getElementById('editPromoCupomLabel').innerText = cupomCodigoPedido ? `Cupom (${cupomCodigoPedido})` : 'Cupom';
+                document.getElementById('editPromoCupomValor').innerText = `- ${formatarMoeda(descontoCupomPedido)}`;
+            }
+
+            document.getElementById('editPromoInfoBox').classList.toggle(
+                'hidden',
+                descontoOfertasPedido <= 0.001 && descontoFaixaPedido <= 0.001 && descontoCupomPedido <= 0.001
+            );
+
+            ocultarFormAdicionarItem();
+            renderizarItensModal(id);
+            recalcularResumoFinanceiroModal();
+
+            document.getElementById('modalEditarPedido').classList.remove('hidden');
+        }
+
+        function fecharModalEditarPedido() {
+            document.getElementById('modalEditarPedido').classList.add('hidden');
+        }
+
+        function renderizarItensModal(id) {
+            var p = _PEDIDOS_CACHE[id];
+            var itens = p.itens || [];
+            var containerItens = document.getElementById('editPedidoListaProdutos');
+            containerItens.innerHTML = '';
+
+            document.getElementById('contadorItensModal').innerText = `${itens.length} item(ns)`;
+
+            if (itens.length === 0) {
+                containerItens.innerHTML = '<p class="text-[11px] text-zinc-500 italic text-center py-4">Nenhum item neste pedido. Use "+ Adicionar Item" acima.</p>';
+                return;
+            }
+
+            itens.forEach(function(item, index) {
+                var div = document.createElement('div');
+                div.className = "flex items-center justify-between bg-zinc-900 border border-zinc-800/60 p-2 rounded-lg gap-2";
+
+                const precoUnidade = parseFloat(item.precoFinal || item.price || item.preco || 0);
+                const pesoItem = parseFloat(item.peso || item.weight || 0);
+                const imagemBruta = item.image || item.imagem || '';
+                const imagemItem = (typeof resolverImagemFirebase === 'function' && imagemBruta)
+                    ? resolverImagemFirebase(imagemBruta)
+                    : (imagemBruta || 'https://placehold.co/80');
+                const variacaoItem = item.variacao || item.variacaoNome || '';
+
+                div.innerHTML = `
+                    <img src="${esc(imagemItem)}" onerror="this.src='https://placehold.co/80'" class="w-10 h-10 object-cover rounded-md border border-zinc-800 shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-bold text-zinc-100 truncate">${esc(item.nome || item.name || item.titulo || 'Item sem especificação')}${variacaoItem ? ` <span class="text-[#caa85c] font-normal">[${esc(variacaoItem)}]</span>` : ''}</p>
+                        <p class="text-[10px] text-zinc-500 font-mono">SKU: ${esc(item.sku || item.codigo || '-')} • Unid: ${formatarMoeda(precoUnidade)} • ${pesoItem.toFixed(2)}g</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <input type="number" id="editItemQtd_${index}" value="${item.quantidade || 1}" min="1" onchange="atualizarInstanteCacheItem('${id}', ${index}, this.value)" class="w-14 bg-black border border-zinc-700 rounded-md text-center text-xs text-white p-1 font-mono outline-none focus:border-[#caa85c]">
+                        <button onclick="removerItemDoPedidoDoForm('${id}', ${index})" class="text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 px-2 py-1 rounded text-xs transition-all">✕</button>
+                    </div>
+                `;
+                containerItens.appendChild(div);
+            });
+        }
+
+        function atualizarInstanteCacheItem(pedidoId, itemIndex, valor) {
+            var p = _PEDIDOS_CACHE[pedidoId];
+            if (!p || !p.itens[itemIndex]) return;
+            p.itens[itemIndex].quantidade = parseInt(valor) || 1;
+            recalcularResumoFinanceiroModal();
+        }
+
+        function removerItemDoPedidoDoForm(id, index) {
+            if (!confirm("Deseja remover esta peça do pedido? A remoção só será gravada no banco ao clicar em 'Salvar Alterações'.")) return;
+            var p = _PEDIDOS_CACHE[id];
+            if (!p) return;
+            p.itens.splice(index, 1);
+            p.produtos = p.itens;
+            renderizarItensModal(id);
+            recalcularResumoFinanceiroModal();
+        }
+
+        var _PRODUTOS_CATALOGO_CACHE = null;
+
+        async function garantirProdutosCatalogoCarregados() {
+            if (_PRODUTOS_CATALOGO_CACHE) return _PRODUTOS_CATALOGO_CACHE;
+            var status = document.getElementById('statusBuscaCatalogo');
+            try {
+                if (status) status.innerText = '⏳ Carregando catálogo de produtos...';
+                if (!window.db) throw new Error("window.db indisponível.");
+                const path = (typeof window.getAbellaPath === 'function') ? window.getAbellaPath('products') : 'abella/products';
+                const snap = await window.db.ref(path).once('value');
+                var dados = snap.val() || {};
+                var lista = Object.keys(dados).map(function(key) {
+                    var prod = dados[key];
+                    return Object.assign({ _id: key }, prod);
+                }).filter(function(prod) {
+                    return !prod.paused; // só produtos ativos na busca
+                });
+                _PRODUTOS_CATALOGO_CACHE = lista;
+                if (status) status.innerText = `${lista.length} produto(s) disponível(is) para busca.`;
+                return lista;
+            } catch (e) {
+                console.error("Falha ao carregar catálogo de produtos:", e);
+                if (status) status.innerText = '❌ Não foi possível carregar o catálogo. Preencha manualmente abaixo.';
+                _PRODUTOS_CATALOGO_CACHE = [];
+                return [];
+            }
+        }
+
+        function renderizarResultadosBuscaCatalogo(lista) {
+            var container = document.getElementById('resultadosBuscaCatalogo');
+            if (!lista.length) {
+                container.classList.add('hidden');
+                container.innerHTML = '';
+                return;
+            }
+            container.innerHTML = lista.slice(0, 8).map(function(prod, idx) {
+                var nome = prod.nome || prod.name || 'Sem nome';
+                var sku = prod.sku || prod.codigo || '-';
+                var preco = parseFloat(prod.precoFinal || prod.preco || prod.price || 0);
+                var imagem = prod.imagem || prod.image || 'https://placehold.co/60';
+                return `
+                    <div onclick="selecionarProdutoCatalogo(${idx})" class="flex items-center gap-2 p-2 hover:bg-zinc-800 cursor-pointer border-b border-zinc-800/60 last:border-0">
+                        <img src="${imagem}" onerror="this.src='https://placehold.co/60'" class="w-8 h-8 object-cover rounded-md border border-zinc-800 shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs text-white font-bold truncate">${nome}</p>
+                            <p class="text-[10px] text-zinc-500 font-mono">SKU: ${sku} • ${formatarMoeda(preco)}</p>
+                        </div>
+                    </div>`;
+            }).join('');
+            container.dataset.resultados = JSON.stringify(lista.slice(0, 8));
+            container.classList.remove('hidden');
+        }
+
+        async function buscarProdutoCatalogo(termo) {
+            var container = document.getElementById('resultadosBuscaCatalogo');
+            termo = (termo || '').trim().toLowerCase();
+            if (!termo) {
+                container.classList.add('hidden');
+                return;
+            }
+            var lista = await garantirProdutosCatalogoCarregados();
+            var filtrados = lista.filter(function(prod) {
+                var nome = (prod.nome || prod.name || '').toLowerCase();
+                var sku = (prod.sku || prod.codigo || '').toLowerCase();
+                return nome.includes(termo) || sku.includes(termo);
+            });
+            renderizarResultadosBuscaCatalogo(filtrados);
+        }
+
+        function selecionarProdutoCatalogo(idx) {
+            var container = document.getElementById('resultadosBuscaCatalogo');
+            var lista = JSON.parse(container.dataset.resultados || '[]');
+            var prod = lista[idx];
+            if (!prod) return;
+
+            document.getElementById('novoItemNome').value = prod.nome || prod.name || '';
+            document.getElementById('novoItemSku').value = prod.sku || prod.codigo || '';
+            document.getElementById('novoItemPreco').value = parseFloat(prod.precoFinal || prod.preco || prod.price || 0);
+            document.getElementById('novoItemPeso').value = parseFloat(prod.peso || prod.weight || 0);
+            document.getElementById('novoItemImagem').value = prod.imagem || prod.image || '';
+
+            document.getElementById('buscaProdutoCatalogo').value = (prod.nome || prod.name || '') + ' — selecionado ✓';
+            container.classList.add('hidden');
+        }
+
+        function mostrarFormAdicionarItem() {
+            document.getElementById('formAdicionarItem').classList.remove('hidden');
+            garantirProdutosCatalogoCarregados();
+        }
+
+        function ocultarFormAdicionarItem() {
+            document.getElementById('formAdicionarItem').classList.add('hidden');
+            ['novoItemNome','novoItemSku','novoItemPreco','novoItemPeso','novoItemImagem','buscaProdutoCatalogo'].forEach(function(fid) {
+                document.getElementById(fid).value = '';
+            });
+            document.getElementById('novoItemQtd').value = 1;
+            document.getElementById('resultadosBuscaCatalogo').classList.add('hidden');
+        }
+
+        function confirmarAdicionarItem() {
+            var id = document.getElementById('editPedidoId').value;
+            var p = _PEDIDOS_CACHE[id];
+            if (!p) return;
+
+            var nome = document.getElementById('novoItemNome').value.trim();
+            if (!nome) {
+                alert("Informe ao menos o nome do item.");
+                return;
+            }
+
+            var novoItem = {
+                nome: nome,
+                name: nome,
+                sku: document.getElementById('novoItemSku').value.trim(),
+                preco: parseFloat(document.getElementById('novoItemPreco').value) || 0,
+                price: parseFloat(document.getElementById('novoItemPreco').value) || 0,
+                precoFinal: parseFloat(document.getElementById('novoItemPreco').value) || 0,
+                peso: parseFloat(document.getElementById('novoItemPeso').value) || 0,
+                weight: parseFloat(document.getElementById('novoItemPeso').value) || 0,
+                quantidade: parseInt(document.getElementById('novoItemQtd').value) || 1,
+                image: document.getElementById('novoItemImagem').value.trim(),
+                imagem: document.getElementById('novoItemImagem').value.trim()
+            };
+
+            p.itens.push(novoItem);
+            p.produtos = p.itens;
+
+            ocultarFormAdicionarItem();
+            renderizarItensModal(id);
+            recalcularResumoFinanceiroModal();
+        }
+
+        function alterarTipoDescontoModal(tipo) {
+            document.getElementById('editPedidoDescontoTipo').value = tipo;
+            estilizarBotoesTipoDesconto('editDescTipoBtn', tipo);
+            recalcularResumoFinanceiroModal();
+        }
+
+        // Descontos já gravados no pedido (exceto o PIX/modalidade, editado no próprio modal)
+        function baseDescontosPedido(p) {
+            return window.PedidoCalculo.resumo(Object.assign({}, p, {
+                desconto: 0, descontoPix: 0, percentualDescontoPix: 0, percentualDesconto: 0, frete: 0
+            }), p.itens || []);
+        }
+
+        function recalcularResumoFinanceiroModal() {
+            var id = document.getElementById('editPedidoId').value;
+            var p = _PEDIDOS_CACHE[id];
+            if (!p) return;
+
+            var totais = calcularTotaisItens(p.itens || []);
+            var descontoInput = document.getElementById('editPedidoDesconto').value;
+            var descontoTipo = document.getElementById('editPedidoDescontoTipo').value || 'valor';
+            var desconto = calcularValorDesconto(descontoInput, descontoTipo, totais.subtotal);
+            var frete = parseFloat(document.getElementById('editPedidoFrete').value) || 0;
+            // Faixa por valor, cupom e desconto por peso gravados no pedido continuam valendo; antes o
+            // total do painel os ignorava e divergia do romaneio impresso.
+            var base = baseDescontosPedido(p);
+            var total = Math.max(0, totais.subtotal - base.descontoFaixa - base.descontoCupom - base.descontoPeso - desconto + frete);
+
+            document.getElementById('editResumoPecas').innerText = `${totais.totalPecas} pçs`;
+            document.getElementById('editResumoPeso').innerText = `${totais.pesoTotal.toFixed(2)}g`;
+            document.getElementById('editResumoSubtotal').innerText = formatarMoeda(totais.subtotal);
+            document.getElementById('editResumoTotal').innerText = formatarMoeda(total);
+
+            var infoDesconto = document.getElementById('editDescontoValorCalculado');
+            if (descontoTipo === 'percentual') {
+                infoDesconto.innerText = `= ${formatarMoeda(desconto)} de desconto`;
+                infoDesconto.classList.remove('hidden');
+            } else {
+                infoDesconto.classList.add('hidden');
+            }
+        }
+
+       async function salvarAlteracoesPedido() {
+    var id = document.getElementById('editPedidoId').value;
+    var p = _PEDIDOS_CACHE[id];
+    if (!p) return;
+
+    var itens = p.itens || [];
+    var totais = calcularTotaisItens(itens);
+    var descontoInput = parseFloat(document.getElementById('editPedidoDesconto').value) || 0;
+    var descontoTipo = document.getElementById('editPedidoDescontoTipo').value || 'valor';
+    var desconto = calcularValorDesconto(descontoInput, descontoTipo, totais.subtotal);
+    var percentualDesconto = descontoTipo === 'percentual' ? descontoInput : 0;
+    var frete = parseFloat(document.getElementById('editPedidoFrete').value) || 0;
+    var base = baseDescontosPedido(p);
+    var total = Math.max(0, totais.subtotal - base.descontoFaixa - base.descontoCupom - base.descontoPeso - desconto + frete);
+
+    var entregaCidade = document.getElementById('editEntregaCidade').value.trim();
+    var cidadeCliente = document.getElementById('editPedidoCidadeCliente') ? document.getElementById('editPedidoCidadeCliente').value.trim() : '';
+
+    var entregaAtualizada = {
+        nome: document.getElementById('editEntregaNome').value.trim(),
+        endereco: document.getElementById('editEntregaEndereco').value.trim(),
+        numero: document.getElementById('editEntregaNumero').value.trim(),
+        bairro: document.getElementById('editEntregaBairro').value.trim(),
+        cidade: entregaCidade
+    };
+
+    var dadosAtualizados = {
+        idPedido: p.idPedido || ('PED-' + id.slice(-6)),
+        cliente: document.getElementById('editPedidoCliente').value.trim(),
+        nome: document.getElementById('editPedidoCliente').value.trim(),
+        whats: document.getElementById('editPedidoContato').value.trim(),
+        contato: document.getElementById('editPedidoContato').value.trim(),
+        formaPagamento: document.getElementById('editPedidoPagamento').value.trim(),
+        observacoes: document.getElementById('editPedidoObservacoes').value.trim(),
+        cidade: cidadeCliente || entregaCidade,
+        entrega: entregaAtualizada,
+        itens: itens,
+        produtos: itens,
+        subtotal: totais.subtotal,
+        subtotalBruto: base.subtotalBruto,
+        descontoOfertas: base.descontoOfertas,
+        descontoFaixaValor: base.descontoFaixa,
+        desconto: desconto,
+        descontoPix: desconto,
+        tipoDesconto: descontoTipo,
+        percentualDesconto: percentualDesconto,
+        percentualDescontoPix: percentualDesconto,
+        frete: frete,
+        total: total,
+        valorTotal: total,
+        totalPix: total,
+        pesoTotal: totais.pesoTotal,
+        totalPecas: totais.totalPecas,
+        romaneio: {
+            subtotal: totais.subtotal,
+            desconto: desconto,
+            totalPix: total,
+            pesoTotal: totais.pesoTotal,
+            totalPecas: totais.totalPecas
+        }
+    };
+
+    try {
+        if (!window.db) throw new Error("Instância do Realtime Database não encontrada.");
+        const path = (typeof window.getAbellaPath === 'function') ? window.getAbellaPath('orders') : 'abella/orders';
+
+        await window.db.ref(path + '/' + id).update(dadosAtualizados);
+
+        fecharModalEditarPedido();
+        alert("✅ Ordem de compra sincronizada com sucesso!");
+        await carregarPainelPedidos();
+    } catch(e) {
+        console.error(e);
+        alert("Erro crítico ao salvar atualizações no banco remoto.");
+    }
+}
+
+        async function excluirPedidoCompleto() {
+    var id = document.getElementById('editPedidoId').value;
+    if (confirm("⚠️ ATENÇÃO MÁXIMA: Tem certeza que deseja deletar este pedido permanentemente do Firebase? Esta ação não pode ser desfeita.")) {
+        try {
+            if (!window.db) throw new Error("Database ausente.");
+            const path = (typeof window.getAbellaPath === 'function') ? window.getAbellaPath('orders') : 'abella/orders';
+            await window.db.ref(path + '/' + id).remove();
+            
+            fecharModalEditarPedido();
+            alert("🗑️ Ordem de compra destruída com sucesso.");
+            await carregarPainelPedidos();
+        } catch(e) {
+            console.error("Erro ao deletar pedido:", e);
+            alert("Falha operacional ao deletar registro.");
+        }
+    }
+}
+
+        function abrirMenuRomaneio(id) {
+            document.getElementById('romaneioPedidoId').value = id;
+            document.getElementById('modalRomaneioMenu').classList.remove('hidden');
+        }
+
+        function fecharModalRomaneio() {
+            document.getElementById('modalRomaneioMenu').classList.add('hidden');
+        }
+
+        function gerarRomaneio(layoutEstrutura, tipoConteudo) {
+            var id = document.getElementById('romaneioPedidoId').value;
+            fecharModalRomaneio();
+            window.open('impressao-pedido.html?id=' + id + '&layout=' + layoutEstrutura + '&tipo=' + tipoConteudo, '_blank');
+        }
+
+        function gerarRomaneioPDFLegado() {
+            var id = document.getElementById('romaneioPedidoId').value;
+            fecharModalRomaneio();
+            gerarRomaneioPDF(id);
+        }
+
+        function gerarGuiaEntrega() {
+            var id = document.getElementById('romaneioPedidoId').value;
+            fecharModalRomaneio();
+            window.open('guia-entrega.html?id=' + id, '_blank');
+        }
+
+        // MOTOR DE EXPEDIÇÃO TÉRMICA LEGADO EM JS-PDF CORRIGIDO E PROTEGIDO CONTRA TRANSBORDAMENTO
+async function gerarRomaneioPDF(id) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: [80, 180] }); 
+    
+    const p = _PEDIDOS_CACHE[id];
+    if (!p) {
+        alert("Erro: Pedido não carregado no cache operacional local.");
+        return;
+    }
+
+    try {
+        doc.setFont("courier", "bold");
+        doc.setFontSize(10);
+        doc.text("ABELLA JOIAS - BRUTO", 40, 10, { align: "center" });
+        
+        // --- AJUSTE: Exibição do ID do Pedido ---
+doc.setFontSize(9);
+doc.text(`PEDIDO: ${p.numeroPedido || 'N/A'}`, 40, 14, { align: "center" });
+        // ----------------------------------------
+
+        doc.setFontSize(8);
+        doc.text("GUIA DE EXPEDICAO / ROMANEIO", 40, 18, { align: "center" });
+        doc.text("----------------------------------------", 40, 22, { align: "center" });
+        
+        // Ajustado o Y inicial para compensar a nova linha do ID
+        let y = 28; 
+        
+        doc.setFont("courier", "normal");
+        doc.text(`CLIENTE: ${String(p.cliente || p.nome || 'N/I').toUpperCase().substring(0, 22)}`, 5, y);
+        doc.text(`WHATSAPP: ${p.whats || p.whatsapp || p.contato || 'N/I'}`, 5, y + 4);
+        doc.text(`DESTINO: ${String(p.cidade || 'LIMEIRA').toUpperCase().substring(0, 22)}`, 5, y + 8);
+        doc.text(`PAGAMENTO: ${String(p.formaPagamento || 'N/A').toUpperCase().substring(0, 20)}`, 5, y + 12);
+        
+        doc.text("----------------------------------------", 40, y + 18, { align: "center" });
+        
+        doc.setFont("courier", "bold");
+        doc.text("ITENS DO PEDIDO:", 5, y + 24);
+        
+        y += 30; // Início da lista de itens
+        doc.setFont("courier", "normal");
+        
+        var itensLista = p.itens || p.produtos || [];
+        if (typeof itensLista === 'object' && !Array.isArray(itensLista)) {
+            itensLista = Object.values(itensLista);
+        }
+
+        itensLista.forEach(item => {
+            if (y > 160) { 
+                doc.addPage(); 
+                y = 15; 
+            }
+            const nomeItem = String(item.nome || item.name || 'PECAS').toUpperCase().substring(0, 16);
+            const qtd = item.quantidade || 1;
+            const precoCalculo = parseFloat(item.price || item.precoFinal || item.preco || 0);
+            const totalLinha = formatarMoeda(precoCalculo * qtd);
+            
+            doc.text(`${qtd}x ${nomeItem} ${totalLinha}`, 5, y);
+            y += 5.5;
+        });
+        
+        if (y > 150) {
+            doc.addPage();
+            y = 15;
+        }
+
+        doc.text("----------------------------------------", 40, y + 2, { align: "center" });
+        doc.setFont("courier", "bold");
+        doc.text(`TOTAL PECAS : ${p.totalPecas || 0} pçs`, 5, y + 8);
+        doc.text(`MASSA BRUTA : ${parseFloat(p.pesoTotal || 0).toFixed(2)}g`, 5, y + 12);
+        doc.text(`VALOR FINAL : ${formatarMoeda(p.total || p.valorTotal || 0)}`, 5, y + 16);
+        
+        doc.autoPrint();
+        window.open(doc.output('bloburl'), '_blank');
+    } catch(pdfError) {
+        console.error("Falha ao processar PDF físico:", pdfError);
+        alert("Falha no motor gráfico jsPDF ao compilar bobina de 80mm.");
+    }
+}
+       // ==========================================
+        // LÓGICA DO MODAL DE CRIAR PEDIDO AVULSO
+        // ==========================================
+        var _ITENS_PEDIDO_AVULSO = [];
+
+        function abrirModalPedidoAvulso() {
+            _ITENS_PEDIDO_AVULSO = [];
+            document.getElementById('avulsoCliente').value = '';
+            document.getElementById('avulsoContato').value = '';
+            document.getElementById('avulsoCidadeCliente').value = '';
+            document.getElementById('avulsoPagamento').value = '';
+            document.getElementById('avulsoObservacoes').value = '';
+            document.getElementById('avulsoEntregaNome').value = '';
+            document.getElementById('avulsoEntregaEndereco').value = '';
+            document.getElementById('avulsoEntregaNumero').value = '';
+            document.getElementById('avulsoEntregaBairro').value = '';
+            document.getElementById('avulsoEntregaCidade').value = '';
+            document.getElementById('avulsoDesconto').value = '0';
+            document.getElementById('avulsoDescontoTipo').value = 'valor';
+            estilizarBotoesTipoDesconto('avulsoDescTipoBtn', 'valor');
+            document.getElementById('avulsoFrete').value = '0';
+
+            ocultarFormAdicionarItemAvulso();
+            renderizarItensAvulso();
+            recalcularResumoFinanceiroAvulso();
+
+            // Configurar a busca de catálogo do modal avulso
+            var campoBuscaAvulso = document.getElementById('buscaProdutoCatalogoAvulso');
+            if (campoBuscaAvulso && !campoBuscaAvulso.dataset.bound) {
+                campoBuscaAvulso.dataset.bound = "true";
+                var _debounceAvulso = null;
+                campoBuscaAvulso.addEventListener('input', function() {
+                    clearTimeout(_debounceAvulso);
+                    var val = this.value;
+                    _debounceAvulso = setTimeout(function() { buscarProdutoCatalogoAvulso(val); }, 250);
+                });
+            }
+
+            document.getElementById('modalPedidoAvulso').classList.remove('hidden');
+        }
+
+        function fecharModalPedidoAvulso() {
+            document.getElementById('modalPedidoAvulso').classList.add('hidden');
+        }
+
+        function renderizarItensAvulso() {
+            var container = document.getElementById('avulsoListaProdutos');
+            container.innerHTML = '';
+            document.getElementById('contadorItensAvulso').innerText = `${_ITENS_PEDIDO_AVULSO.length} item(ns)`;
+
+            if (_ITENS_PEDIDO_AVULSO.length === 0) {
+                container.innerHTML = '<p class="text-[11px] text-zinc-500 italic text-center py-4">Nenhum item adicionado. Clique em "+ Adicionar Item".</p>';
+                return;
+            }
+
+            _ITENS_PEDIDO_AVULSO.forEach(function(item, idx) {
+                var div = document.createElement('div');
+                div.className = "flex items-center justify-between bg-zinc-900 border border-zinc-800/60 p-2 rounded-lg gap-2";
+                var img = item.image || item.imagem || 'https://placehold.co/80';
+                div.innerHTML = `
+                    <img src="${img}" onerror="this.src='https://placehold.co/80'" class="w-10 h-10 object-cover rounded-md border border-zinc-800 shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-bold text-zinc-100 truncate">${item.nome}</p>
+                        <p class="text-[10px] text-zinc-500 font-mono">SKU: ${item.sku || '-'} • Unid: ${formatarMoeda(item.preco)} • ${item.peso.toFixed(2)}g</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <input type="number" value="${item.quantidade}" min="1" onchange="atualizarQtdAvulso(${idx}, this.value)" class="w-14 bg-black border border-zinc-700 rounded-md text-center text-xs text-white p-1 font-mono outline-none focus:border-[#caa85c]">
+                        <button onclick="removerItemAvulso(${idx})" class="text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 px-2 py-1 rounded text-xs transition-all">✕</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function atualizarQtdAvulso(idx, val) {
+            if (!_ITENS_PEDIDO_AVULSO[idx]) return;
+            _ITENS_PEDIDO_AVULSO[idx].quantidade = parseInt(val) || 1;
+            recalcularResumoFinanceiroAvulso();
+        }
+
+        function removerItemAvulso(idx) {
+            _ITENS_PEDIDO_AVULSO.splice(idx, 1);
+            renderizarItensAvulso();
+            recalcularResumoFinanceiroAvulso();
+        }
+
+        function mostrarFormAdicionarItemAvulso() {
+            document.getElementById('formAdicionarItemAvulso').classList.remove('hidden');
+            garantirProdutosCatalogoCarregados();
+        }
+
+        function ocultarFormAdicionarItemAvulso() {
+            document.getElementById('formAdicionarItemAvulso').classList.add('hidden');
+            ['novoItemNomeAvulso','novoItemSkuAvulso','novoItemPrecoAvulso','novoItemPesoAvulso','novoItemImagemAvulso','buscaProdutoCatalogoAvulso'].forEach(function(id) {
+                var el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            document.getElementById('novoItemQtdAvulso').value = 1;
+            document.getElementById('resultadosBuscaCatalogoAvulso').classList.add('hidden');
+        }
+
+        async function buscarProdutoCatalogoAvulso(termo) {
+            var container = document.getElementById('resultadosBuscaCatalogoAvulso');
+            termo = (termo || '').trim().toLowerCase();
+            if (!termo) {
+                container.classList.add('hidden');
+                return;
+            }
+            var lista = await garantirProdutosCatalogoCarregados();
+            var filtrados = lista.filter(function(prod) {
+                var nome = (prod.nome || prod.name || '').toLowerCase();
+                var sku = (prod.sku || prod.codigo || '').toLowerCase();
+                return nome.includes(termo) || sku.includes(termo);
+            });
+            renderizarResultadosBuscaCatalogoAvulso(filtrados);
+        }
+
+        function renderizarResultadosBuscaCatalogoAvulso(lista) {
+            var container = document.getElementById('resultadosBuscaCatalogoAvulso');
+            if (!lista.length) {
+                container.classList.add('hidden');
+                return;
+            }
+            container.innerHTML = lista.slice(0, 8).map(function(prod, idx) {
+                var nome = prod.nome || prod.name || 'Sem nome';
+                var sku = prod.sku || prod.codigo || '-';
+                var preco = parseFloat(prod.precoFinal || prod.preco || prod.price || 0);
+                var imagem = prod.imagem || prod.image || 'https://placehold.co/60';
+                return `
+                    <div onclick="selecionarProdutoCatalogoAvulso(${idx})" class="flex items-center gap-2 p-2 hover:bg-zinc-800 cursor-pointer border-b border-zinc-800/60 last:border-0">
+                        <img src="${imagem}" onerror="this.src='https://placehold.co/60'" class="w-8 h-8 object-cover rounded-md border border-zinc-800 shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs text-white font-bold truncate">${nome}</p>
+                            <p class="text-[10px] text-zinc-500 font-mono">SKU: ${sku} • ${formatarMoeda(preco)}</p>
+                        </div>
+                    </div>`;
+            }).join('');
+            container.dataset.resultados = JSON.stringify(lista.slice(0, 8));
+            container.classList.remove('hidden');
+        }
+
+        function selecionarProdutoCatalogoAvulso(idx) {
+            var container = document.getElementById('resultadosBuscaCatalogoAvulso');
+            var lista = JSON.parse(container.dataset.resultados || '[]');
+            var prod = lista[idx];
+            if (!prod) return;
+
+            document.getElementById('novoItemNomeAvulso').value = prod.nome || prod.name || '';
+            document.getElementById('novoItemSkuAvulso').value = prod.sku || prod.codigo || '';
+            document.getElementById('novoItemPrecoAvulso').value = parseFloat(prod.precoFinal || prod.preco || prod.price || 0);
+            document.getElementById('novoItemPesoAvulso').value = parseFloat(prod.peso || prod.weight || 0);
+            document.getElementById('novoItemImagemAvulso').value = prod.imagem || prod.image || '';
+
+            document.getElementById('buscaProdutoCatalogoAvulso').value = (prod.nome || prod.name || '') + ' — selecionado ✓';
+            container.classList.add('hidden');
+        }
+
+        function confirmarAdicionarItemAvulso() {
+            var nome = document.getElementById('novoItemNomeAvulso').value.trim();
+            if (!nome) {
+                alert("Informe ao menos o nome do item.");
+                return;
+            }
+
+            var item = {
+                nome: nome,
+                name: nome,
+                sku: document.getElementById('novoItemSkuAvulso').value.trim(),
+                preco: parseFloat(document.getElementById('novoItemPrecoAvulso').value) || 0,
+                price: parseFloat(document.getElementById('novoItemPrecoAvulso').value) || 0,
+                precoFinal: parseFloat(document.getElementById('novoItemPrecoAvulso').value) || 0,
+                peso: parseFloat(document.getElementById('novoItemPesoAvulso').value) || 0,
+                weight: parseFloat(document.getElementById('novoItemPesoAvulso').value) || 0,
+                quantidade: parseInt(document.getElementById('novoItemQtdAvulso').value) || 1,
+                image: document.getElementById('novoItemImagemAvulso').value.trim(),
+                imagem: document.getElementById('novoItemImagemAvulso').value.trim()
+            };
+
+            _ITENS_PEDIDO_AVULSO.push(item);
+            ocultarFormAdicionarItemAvulso();
+            renderizarItensAvulso();
+            recalcularResumoFinanceiroAvulso();
+        }
+
+        function alterarTipoDescontoAvulso(tipo) {
+            document.getElementById('avulsoDescontoTipo').value = tipo;
+            estilizarBotoesTipoDesconto('avulsoDescTipoBtn', tipo);
+            recalcularResumoFinanceiroAvulso();
+        }
+
+        function recalcularResumoFinanceiroAvulso() {
+            var totais = calcularTotaisItens(_ITENS_PEDIDO_AVULSO);
+            var descontoInput = document.getElementById('avulsoDesconto').value;
+            var descontoTipo = document.getElementById('avulsoDescontoTipo').value || 'valor';
+            var desconto = calcularValorDesconto(descontoInput, descontoTipo, totais.subtotal);
+            var frete = parseFloat(document.getElementById('avulsoFrete').value) || 0;
+            var total = Math.max(0, totais.subtotal - desconto + frete);
+
+            document.getElementById('avulsoResumoPecas').innerText = `${totais.totalPecas} pçs`;
+            document.getElementById('avulsoResumoPeso').innerText = `${totais.pesoTotal.toFixed(2)}g`;
+            document.getElementById('avulsoResumoSubtotal').innerText = formatarMoeda(totais.subtotal);
+            document.getElementById('avulsoResumoTotal').innerText = formatarMoeda(total);
+
+            var infoDesconto = document.getElementById('avulsoDescontoValorCalculado');
+            if (descontoTipo === 'percentual') {
+                infoDesconto.innerText = `= ${formatarMoeda(desconto)} de desconto`;
+                infoDesconto.classList.remove('hidden');
+            } else {
+                infoDesconto.classList.add('hidden');
+            }
+        }
+
+        async function salvarNovoPedidoAvulso() {
+            var cliente = document.getElementById('avulsoCliente').value.trim();
+            if (!cliente) {
+                alert("Por favor, preencha o Nome do Cliente.");
+                return;
+            }
+
+            var contato = document.getElementById('avulsoContato').value.trim();
+            var cidadeCliente = document.getElementById('avulsoCidadeCliente').value.trim();
+            var pagamento = document.getElementById('avulsoPagamento').value.trim();
+            var obs = document.getElementById('avulsoObservacoes').value.trim();
+
+            var entregaNome = document.getElementById('avulsoEntregaNome').value.trim();
+            var entregaEnd = document.getElementById('avulsoEntregaEndereco').value.trim();
+            var entregaNum = document.getElementById('avulsoEntregaNumero').value.trim();
+            var entregaBairro = document.getElementById('avulsoEntregaBairro').value.trim();
+            var entregaCidade = document.getElementById('avulsoEntregaCidade').value.trim();
+
+            var totais = calcularTotaisItens(_ITENS_PEDIDO_AVULSO);
+            var descontoInput = parseFloat(document.getElementById('avulsoDesconto').value) || 0;
+            var descontoTipo = document.getElementById('avulsoDescontoTipo').value || 'valor';
+            var desconto = calcularValorDesconto(descontoInput, descontoTipo, totais.subtotal);
+            var percentualDesconto = descontoTipo === 'percentual' ? descontoInput : 0;
+            var frete = parseFloat(document.getElementById('avulsoFrete').value) || 0;
+            var total = Math.max(0, totais.subtotal - desconto + frete);
+
+            var timestamp = Date.now();
+            var numeroAleatorio = Math.floor(100000 + Math.random() * 900000);
+            var idPedido = 'PED-' + numeroAleatorio;
+
+            var novoPedido = {
+                idPedido: idPedido,
+                cliente: cliente,
+                nome: cliente,
+                whats: contato,
+                contato: contato,
+                formaPagamento: pagamento,
+                observacoes: obs,
+                cidade: cidadeCliente || entregaCidade || 'Limeira - SP',
+                status: 'Novo',
+                criadoEm: new Date().toISOString(),
+                timestamp: timestamp,
+                entrega: {
+                    nome: entregaNome,
+                    endereco: entregaEnd,
+                    numero: entregaNum,
+                    bairro: entregaBairro,
+                    cidade: entregaCidade
+                },
+                itens: _ITENS_PEDIDO_AVULSO,
+                produtos: _ITENS_PEDIDO_AVULSO,
+                subtotal: totais.subtotal,
+                desconto: desconto,
+                tipoDesconto: descontoTipo,
+                percentualDesconto: percentualDesconto,
+                percentualDescontoPix: percentualDesconto,
+                frete: frete,
+                total: total,
+                valorTotal: total,
+                totalPix: total,
+                pesoTotal: totais.pesoTotal,
+                totalPecas: totais.totalPecas,
+                romaneio: {
+                    subtotal: totais.subtotal,
+                    desconto: desconto,
+                    totalPix: total,
+                    pesoTotal: totais.pesoTotal,
+                    totalPecas: totais.totalPecas
+                }
+            };
+
+            try {
+                if (!window.db) throw new Error("Instância do Realtime Database não encontrada.");
+                var path = (typeof window.getAbellaPath === 'function') ? window.getAbellaPath('orders') : 'abella/orders';
+
+                await window.db.ref(path).push(novoPedido);
+
+                fecharModalPedidoAvulso();
+                alert("✅ Pedido avulso criado com sucesso!");
+                await carregarPainelPedidos();
+            } catch(e) {
+                console.error("Erro ao salvar pedido avulso:", e);
+                alert("Erro ao gravar novo pedido avulso no banco.");
+            }
+        }      
+    </script>
+</body>
+</html>

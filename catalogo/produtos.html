@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <script src="./js/analytics.js"></script>
+    <title>Catálogo de Joias no Atacado | Abella Joias</title>
+    <meta name="description" content="Encontre joias no bruto para revenda no catálogo Abella Joias. Explore coleções, confira fotos e condições de compra direto de fábrica em Limeira-SP.">
+    <meta name="keywords" content="joias no bruto atacado, joias para revenda, catálogo de joias, atacado Limeira-SP, Abella Joias">
+    <meta name="robots" content="index,follow">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Abella Joias">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Catálogo de Joias no Atacado | Abella Joias">
+    <meta property="og:description" content="Encontre joias no bruto para revenda direto de fábrica em Limeira-SP.">
+    <meta property="og:url" content="https://catalogo.abellajoias.com.br/produtos.html">
+    <meta property="og:image" content="https://cdn.jsdelivr.net/gh/abellajoiasim-maker/abella-joias-cdn@main/home/og-catalogo.jpg">
+    <meta property="og:image:alt" content="Catálogo Abella Joias de joias no atacado">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Catálogo de Joias no Atacado | Abella Joias">
+    <meta name="twitter:description" content="Joias no bruto para revenda, direto de fábrica em Limeira-SP.">
+    <meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/abellajoiasim-maker/abella-joias-cdn@main/home/og-catalogo.jpg">
+    <link rel="canonical" href="https://catalogo.abellajoias.com.br/produtos.html">
+
+    <!-- SEO IQ200 — correção imediata do canonical, ainda no <head>, sem depender
+         do Firebase nem do script em /modulo/js/ (que fica bloqueado por robots.txt
+         para crawlers que não respeitem a exceção acima). Reflete a URL real assim
+         que o HTML chega, então o Googlebot já vê o canonical certo no primeiro crawl. -->
+    <script>
+    (function () {
+        try {
+            var params = new URLSearchParams(window.location.search);
+            var categoria = params.get('categoria');
+            var subcategoria = params.get('subcategoria');
+            var busca = params.get('busca') || params.get('q');
+            if (busca) {
+                var robots = document.querySelector('meta[name="robots"]');
+                if (robots) robots.setAttribute('content', 'noindex,follow');
+                return; // busca interna não deve competir por indexação
+            }
+
+            if (categoria) {
+                var url = 'https://catalogo.abellajoias.com.br' + window.location.pathname + '?categoria=' + encodeURIComponent(categoria);
+                if (subcategoria) url += '&subcategoria=' + encodeURIComponent(subcategoria);
+                var link = document.querySelector('link[rel="canonical"]');
+                if (link) link.setAttribute('href', url);
+                var ogUrl = document.querySelector('meta[property="og:url"]');
+                if (ogUrl) ogUrl.setAttribute('content', url);
+            }
+        } catch (e) { /* silencioso: não deve travar a página por causa de SEO */ }
+    })();
+    </script>
+
+    <script>window.AURORA_FALLBACK_IMAGE = 'https://cdn.jsdelivr.net/gh/abellajoiasim-maker/abella-joias-cdn@main/settings/placeholder.webp';</script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+
+    <link rel="stylesheet" href="components/index.css">
+    <script src="./js/theme/theme-manager.js"></script>
+    <link rel="stylesheet" href="components/compra-rapida.css">
+    <script>document.documentElement.classList.toggle('modo-compra-rapida', new URLSearchParams(window.location.search).get('modo') === 'rapida');</script>
+   <style>
+        .produto-modal-grid{
+            display:grid;
+            grid-template-columns: 1.15fr .85fr;
+            gap: var(--space-7);
+        }
+        .produto-modal-info p{ margin-bottom: var(--space-2); }
+        .aurora-modal:has(.produto-modal-grid){ width: min(100%, 820px); }
+        @media (max-width: 640px){
+            .produto-modal-grid{ grid-template-columns: 1fr; gap: var(--space-5); }
+        }
+        .prod-hero{
+            position: relative; aspect-ratio: 16/9; overflow:hidden;
+            border-radius: var(--radius-lg); margin: var(--space-4) auto var(--space-6);
+            max-width: 860px;
+        }
+        .prod-hero img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+        @media (max-width: 600px){
+            #grid-produtos.aurora-grid{ grid-template-columns: repeat(4, 1fr); gap: var(--space-3); }
+            #grid-produtos .col-3{ grid-column: span 2; }
+        }
+        .toast{
+            position: fixed; bottom: var(--space-6); left: 50%; transform: translateX(-50%) translateY(20px);
+            background: var(--color-text); color: var(--color-bg);
+            padding: var(--space-4) var(--space-6); border-radius: var(--radius-md);
+            font-size: 13px; opacity: 0; pointer-events: none; z-index: 200;
+            transition: opacity var(--duration-base) var(--ease), transform var(--duration-base) var(--ease);
+        }
+        .toast.is-visible{ opacity: 1; transform: translateX(-50%) translateY(0); }
+        .qty-btn{
+            width:28px; height:28px; border-radius:50%; border:1px solid var(--color-border);
+            background:var(--color-surface); cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center;
+            flex-shrink:0;
+        }
+        .qty-btn:hover{ border-color: var(--color-primary); }
+
+        /* Ajuste seguro aplicado apenas aos cards de produtos padrão (.col-3) */
+        #grid-produtos .col-3 {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 280px;
+        }
+        #grid-produtos img {
+            opacity: 1;
+            transition: opacity 0.2s ease-in-out;
+            background-color: var(--color-surface, #f4f4f4);
+        }
+</style>
+    <link rel="icon" href="https://cdn.jsdelivr.net/gh/abellajoiasim-maker/abella-joias-cdn@main/home/logo.webp" type="image/webp">
+    <meta name="theme-color" content="#111111">
+    <meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/abellajoiasim-maker/abella-joias-cdn@main/home/og-catalogo.jpg">
+</head>
+<body>
+
+    <div class="aurora-header">
+        <div class="bar aurora-container">
+            <nav class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="produtos.html?lancamentos=1">Lançamentos</a>
+                <a href="./galvanicas.html">Galvânicas</a>
+                <a href="produtos.html?modo=rapida">Compra rápida</a>
+            </nav>
+            <div class="brand">
+                <div class="brand-logo" id="abellaLogoContainer">
+                    <span id="abellaLogoFallback" style="font-family:var(--font-heading); font-weight:600;">A</span>
+                    <img id="abellaLogoImg" src="" alt="Abella Joias" style="width:100%;height:100%;object-fit:contain;display:none;">
+                </div>
+                <div><p class="brand-name">Abella</p></div>
+            </div>
+            <div class="actions">
+                <a href="carrinho.html" class="cart-btn"><span id="cart-count">0</span></a>
+            </div>
+        </div>
+    </div>
+
+    <main class="aurora-container">
+        <div id="breadcrumb-slot"></div>
+
+        <section class="prod-hero hidden" id="produtoBannerWrap" data-aurora-reveal>
+            <img id="produtoBannerImg" src="" alt="" loading="lazy" onerror="this.parentElement.classList.add('hidden')">
+        </section>
+
+        <section class="aurora-section product-listing-section" style="padding-top: var(--space-5);">
+                <div class="product-page-controls" style="display:flex; flex-direction:column; gap:var(--space-2); margin-bottom: var(--space-7);">
+                    <p style="font-size:11px; letter-spacing:.25em; text-transform:uppercase; color:var(--color-primary-hover); font-weight:700;" id="categoriaEyebrow">Coleção</p>
+                    <h1 id="categoriaNome" style="font-size:clamp(26px,4.5vw,44px);">Joias no Atacado para Revenda</h1>
+                    <p id="categoriaResumo" style="max-width:680px;color:var(--color-secondary);font-size:14px;line-height:1.7;margin-top:var(--space-2);">Explore coleções de joias no bruto da Abella Joias, direto de fábrica em Limeira-SP. Os detalhes da coleção são carregados conforme a categoria selecionada.</p>
+                    <div class="quick-buy-search-row">
+                    <div class="quick-buy-search-field">
+                        <input type="text" id="busca" placeholder="Buscar produto pelo nome ou SKU..." autocomplete="off" class="aurora-input">
+                        <span class="quick-buy-search-icon" aria-hidden="true">🔎</span>
+                    </div>
+                    <button type="button" id="quick-buy-search-submit" aria-label="Buscar produtos por nome ou SKU">Buscar</button>
+                </div>
+                <div id="modo-compra-switch" role="group" aria-label="Escolha o modo de compra">
+                    <a id="modo-compra-completa" href="index.html#categorias">Compra completa</a>
+                    <a id="modo-compra-rapida" href="produtos.html?modo=rapida">Compra rápida</a>
+                </div>
+                <section id="quick-buy-navigation" aria-label="Navegar por categorias e subcategorias">
+                    <div class="quick-buy-category-row">
+                        <label for="quick-buy-category">Categorias
+                            <select id="quick-buy-category" class="aurora-input">
+                                <option value="">Selecione uma categoria</option>
+                            </select>
+                        </label>
+                        <div id="quick-buy-subcategories" role="group" aria-label="Subcategorias"></div>
+                    </div>
+                    <p id="quick-buy-status" aria-live="polite"></p>
+                </section>
+            </div>
+
+            <div id="loading" style="text-align:center; padding: var(--space-6) 0;">
+                <p style="color:var(--color-primary-hover); font-weight:600;">⏳ Carregando produtos...</p>
+            </div>
+
+            <section id="vitrine-container" class="hidden" style="margin-bottom:var(--space-8);"></section>
+
+            <div id="filtros-lancamentos" class="hidden" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:var(--space-3);margin-bottom:var(--space-5);">
+                <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;color:var(--color-secondary);">
+                    Categoria
+                    <select id="filtro-categoria-lancamentos" class="aurora-input" aria-label="Filtrar lançamentos por categoria">
+                        <option value="">Todas as categorias</option>
+                    </select>
+                </label>
+                <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;color:var(--color-secondary);">
+                    Subcategoria
+                    <select id="filtro-subcategoria-lancamentos" class="aurora-input" aria-label="Filtrar lançamentos por subcategoria">
+                        <option value="">Todas as subcategorias</option>
+                    </select>
+                </label>
+            </div>
+
+            <div id="grid-produtos" class="aurora-grid"></div>
+
+            <div id="no-result" class="hidden" style="grid-column:1/-1; text-align:center; padding: var(--space-8) 0;">
+                <p style="font-size:14px; color:var(--color-secondary);">Nenhum produto encontrado nesta coleção.</p>
+            </div>
+        </section>
+    </main>
+
+    <div id="quick-cart-bar" aria-label="Resumo da sacola">
+        <div id="quick-cart-summary"><span id="quick-cart-count">0 itens</span><strong id="quick-cart-total">R$ 0,00</strong></div>
+        <a id="quick-cart-link" href="carrinho.html">Ver sacola</a>
+    </div>
+
+    <footer class="aurora-footer">
+        <div class="aurora-container">
+            <div class="bottom">
+                <span>© Abella Joias — atacado de joias no bruto</span>
+                <a href="index.html" style="color:var(--color-secondary);">← Voltar para a Home</a>
+            </div>
+        </div>
+    </footer>
+
+    <div class="aurora-modal-overlay" id="auroraModal">
+        <div class="aurora-modal" role="dialog" aria-modal="true">
+            <div class="header"><h3 class="title" id="auroraModalTitle"></h3><button class="close-btn" onclick="AuroraModal.close()">✕</button></div>
+            <div class="body" id="auroraModalBody"></div>
+            <div class="footer" id="auroraModalFooter"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="./js/firebase/firebase-config.js"></script>
+    <script src="./js/utils/money.js"></script>
+    <script src="./js/utils/peso.js"></script>
+    <script src="./js/utils/storage.js"></script>
+    <script src="./js/services/configService.js"></script>
+    <script src="./js/services/descontoService.js"></script>
+    <script src="./js/services/carrinhoService.js"></script>
+    <script src="./js/services/produtoService.js"></script>
+    <script src="./js/utils/image-helper.js"></script>
+    <script src="./js/utils/seoAltGenerator.js"></script>
+
+    <script src="components/modal.js"></script>
+    <script src="engine/render.js"></script>
+    <script src="engine/animations.js"></script>
+    <script src="engine/mobile-nav.js"></script>
+
+    <script>
+        let produtosDaPagina = [];
+
+        // Botão "Comprar" dos cards na Compra Completa
+        function decorarBotoesComprar(grid, produtos) {
+            if (!grid) return;
+            grid.querySelectorAll('[data-produto-id]').forEach(cardExterno => {
+                if (cardExterno.querySelector('.card-comprar')) return;
+                const id = cardExterno.getAttribute('data-produto-id');
+                const produto = (produtos || []).find(item => String(item.id) === String(id));
+                if (!produto || produto._ehVitrine) return;   // fotos vitrine não são vendidas
+                const corpo = cardExterno.querySelector('.aurora-card--product .body');
+                if (!corpo) return;
+                const botao = document.createElement('button');
+                botao.type = 'button';
+                botao.className = 'card-comprar';
+                botao.textContent = 'Comprar';
+                botao.setAttribute('aria-label', `Comprar ${produto.nome || produto.name || 'produto'}`);
+                botao.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    abrirProduto(id);
+                    // Deixa o campo de quantidade pronto para digitar (produtos sem variação)
+                    setTimeout(() => {
+                        const campo = document.getElementById('qtd_simples');
+                        if (campo && !campo.disabled) { campo.focus(); campo.select(); }
+                    }, 60);
+                });
+                corpo.appendChild(botao);
+            });
+        }
+
+        function escaparHTML(texto) {
+            const div = document.createElement('div');
+            div.innerText = texto;
+            return div.innerHTML;
+        }
+
+        function formatarDescricao(texto) {
+            if (!texto) return '';
+            let seguro = escaparHTML(texto);
+            seguro = seguro.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            seguro = seguro.replace(/\n/g, '<br>');
+            return seguro;
+        }
+
+        function mostrarToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.add('is-visible');
+            setTimeout(() => toast.classList.remove('is-visible'), 2200);
+        }
+
+        function atualizarContadorSacola() {
+            const el = document.getElementById('cart-count');
+            if (el && window.carrinhoService) el.innerText = carrinhoService.obterContagem();
+            if (window.CompraRapida) window.CompraRapida.atualizarSacola();
+        }
+
+        function normalizarValorVariacao(valor, fallback = '') {
+            if (valor === null || valor === undefined) return fallback;
+            if (typeof valor === 'string' || typeof valor === 'number') {
+                const texto = String(valor).trim();
+                return texto || fallback;
+            }
+            if (typeof valor === 'object') {
+                const candidatos = [
+                    valor.texto, valor.valor, valor.value, valor.letra,
+                    valor.nome, valor.name, valor.label, valor.titulo,
+                    valor.medida, valor.descricao, valor.id
+                ];
+                const encontrado = candidatos.find(item => item !== null && item !== undefined && String(item).trim());
+                return encontrado !== undefined ? String(encontrado).trim() : fallback;
+            }
+            return fallback;
+        }
+
+        function abrirProduto(produtoId) {
+    const produto = produtosDaPagina.find(p => p.id === produtoId);
+    if (!produto) return;
+
+    const precoOriginal = Number(produto.preco) || 0;
+    // precoOriginal = preço de TABELA (é o que vai para a sacola); precoBase = preço exibido já com
+    // oferta. O desconto é aplicado uma única vez, dentro do carrinhoService.listar(); mandar o preço
+    // já descontado para a sacola descontava a oferta duas vezes e deixava a Compra Completa mais
+    // barata que a Compra Rápida para o mesmo produto.
+    const descontar = (lista) => (window.descontoService && typeof window.descontoService.calcularPrecoComDesconto === 'function')
+        ? window.descontoService.calcularPrecoComDesconto({ ...produto, preco: lista, price: lista, precoFinal: lista })
+        : lista;
+    const precoBase = descontar(precoOriginal);
+    const valorImagem = produto.imagem || produto.image || produto.foto || produto.thumbnail || '';
+    const imagemProduto = typeof resolverImagemFirebase === 'function'
+        ? resolverImagemFirebase(valorImagem)
+        : (valorImagem || window.AURORA_FALLBACK_IMAGE || 'images/fallback.jpg');
+
+    const ehVitrine = produto.vitrine === true || produto.isVitrine === true || produto.showcase === true || produto.tipo === 'vitrine';
+    const estoqueGlobalControlado = produto.estoqueControlado === true || produto.estoqueLimitadoAtivo === true || produto.controleEstoque === true;
+    const estoqueQuantidade = Math.max(0, parseInt(produto.estoqueQuantidade ?? produto.estoque ?? 0, 10) || 0);
+    const venderSemEstoque = produto.venderSemEstoque === true;
+    if (ehVitrine) {
+        const bodyHTML = `
+            <div class="media" style="border-radius:var(--radius-md); overflow:hidden; aspect-ratio:16/9; border: 1px solid var(--color-border); margin-bottom: var(--space-5);">
+                <img src="${imagemProduto}" alt="${produto.nome}" style="width:100%;height:100%;object-fit:cover;">
+            </div>
+            <p style="font-size:13px; color:var(--color-secondary); line-height:1.7;">
+                ${formatarDescricao(produto.legendaVitrine || produto.descricao) || 'Imagem ilustrativa para você ter uma ideia aproximada de como as peças desta coleção ficam no corpo. Os modelos disponíveis para compra estão no restante da grade.'}
+            </p>
+        `;
+        AuroraModal.open({ title: produto.nome || produto.title, bodyHTML, footerHTML: `<button class="aurora-btn aurora-btn--ghost" onclick="AuroraModal.close()">Fechar</button>` });
+        return;
+    }
+    const dizeres = Array.isArray(produto.dizeres)
+        ? produto.dizeres.map((valor, index) => normalizarValorVariacao(valor, `Modelo ${index + 1}`)).filter(Boolean)
+        : [];
+    const iniciais = Array.isArray(produto.iniciais)
+        ? produto.iniciais.map((valor, index) => normalizarValorVariacao(valor, String.fromCharCode(65 + index))).filter(Boolean)
+        : [];
+    const medidasSalvas = Array.isArray(produto.medidas)
+        ? produto.medidas
+        : (produto.medidas && typeof produto.medidas === 'object' ? Object.values(produto.medidas) : []);
+    // Compatibilidade: o editor antigo gravava as linhas de medida em dizeres/sayings.
+    const medidasLegadas = medidasSalvas.length === 0 && Array.isArray(produto.dizeres)
+        && produto.dizeres.some(valor => typeof valor === 'object' && valor !== null)
+        ? produto.dizeres
+        : [];
+    const medidas = (medidasSalvas.length ? medidasSalvas : medidasLegadas).filter(Boolean);
+    const temEstoqueIndividualVariacao = produto.variacoesEstoqueModo === 'individual'
+        || medidas.some(valor => valor && typeof valor === 'object' && Object.prototype.hasOwnProperty.call(valor, 'quantidade'));
+    const estoqueControlado = estoqueGlobalControlado || temEstoqueIndividualVariacao;
+    const temPrecoIndividualLegado = medidas.some(valor => typeof valor === 'object' && valor !== null && Number(valor.preco) > 0);
+    const temPesoIndividualLegado = medidas.some(valor => typeof valor === 'object' && valor !== null && Number(valor.peso) > 0);
+    const politicaPrecoVariacao = produto.variacoesPrecoModo || produto.politicaPrecoVariacao || (temPrecoIndividualLegado ? 'individual' : 'unico');
+    const politicaPesoVariacao = produto.variacoesPesoModo || produto.politicaPesoVariacao || (temPesoIndividualLegado ? 'individual' : 'unico');
+
+    let combinacoes = [];
+    
+    if (medidas.length > 0) {
+        combinacoes = medidas.map((m, idx) => {
+            let nomeMedida = '';
+            nomeMedida = normalizarValorVariacao(m, `Medida ${idx + 1}`);
+            if (!nomeMedida || nomeMedida === 'undefined' || nomeMedida === '[object Object]') {
+                nomeMedida = `Medida ${idx + 1}`;
+            }
+
+            const precoIndividual = (typeof m === 'object' && m !== null && m.preco !== undefined && m.preco !== null && m.preco !== '') ? Number(m.preco) : precoOriginal;
+            const pesoIndividual = (typeof m === 'object' && m !== null && m.peso !== undefined && m.peso !== null && m.peso !== '') ? Number(m.peso) : (Number(produto.peso) || 0);
+            const precoListaMedida = politicaPrecoVariacao === 'individual' ? precoIndividual : precoOriginal;
+            const precoMedida = descontar(precoListaMedida);
+            const pesoMedida = politicaPesoVariacao === 'individual' ? pesoIndividual : (Number(produto.peso) || 0);
+            const temQtd = typeof m === 'object' && m !== null && Object.prototype.hasOwnProperty.call(m, 'quantidade');
+            return {
+                nome: nomeMedida, preco: precoMedida, precoLista: precoListaMedida, peso: pesoMedida,
+                estoqueVariacaoControlado: temEstoqueIndividualVariacao,
+                estoqueVariacaoQuantidade: temEstoqueIndividualVariacao && temQtd ? Math.max(0, parseInt(m.quantidade, 10) || 0) : 0
+            };
+        });
+    } else if (dizeres.length > 0 && iniciais.length > 0) {
+        dizeres.forEach(d => iniciais.forEach(i => combinacoes.push({ nome: `${d} • Letra ${i}`, preco: precoBase, precoLista: precoOriginal, peso: Number(produto.peso) || 0 })));
+    } else if (dizeres.length > 0) {
+        combinacoes = dizeres.map((d, idx) => {
+            let nomeD = typeof d === 'object' && d !== null ? (d.texto || d.medida || d.nome || d.label || d.titulo || '') : String(d);
+            if (!nomeD || nomeD === 'undefined' || nomeD === '[object Object]') nomeD = `Modelo ${idx + 1}`;
+            return { nome: nomeD, preco: precoBase, precoLista: precoOriginal, peso: Number(produto.peso) || 0 };
+        });
+    } else if (iniciais.length > 0) {
+        combinacoes = iniciais.map(i => ({ nome: `Letra ${i}`, preco: precoBase, precoLista: precoOriginal, peso: Number(produto.peso) || 0 }));
+    }
+
+    let precoExibicaoModal = precoBase;
+    if ((!precoExibicaoModal || precoExibicaoModal === 0) && combinacoes.length > 0) {
+        precoExibicaoModal = combinacoes[0].preco;
+    }
+    const precoFmt = window.MoneyUtils?.format ? window.MoneyUtils.format(precoExibicaoModal) : `R$ ${precoExibicaoModal.toFixed(2)}`;
+
+    let gradeHTML;
+    if (combinacoes.length === 0) {
+        gradeHTML = `
+            <div class="aurora-field">
+                <label class="aurora-label">Quantidade</label>
+                <div style="display:flex; align-items:center; gap: var(--space-3);">
+                    <button type="button" class="qty-btn" onclick="alterarInputGrade('qtd_simples', -1)">−</button>
+                    <input type="number" class="input-grade-qtd aurora-input" id="qtd_simples" value="${estoqueControlado && estoqueQuantidade === 0 && !venderSemEstoque ? 0 : 1}" min="${estoqueControlado && estoqueQuantidade === 0 && !venderSemEstoque ? 0 : 1}" ${estoqueControlado && !venderSemEstoque ? `max="${estoqueQuantidade}"` : ''}
+                           data-variacao-nome="" data-variacao-preco="${precoBase}" data-variacao-preco-lista="${precoOriginal}" data-variacao-peso="${Number(produto.peso) || 0}" oninput="calcularTotalGrade()" style="max-width:80px; text-align:center;">
+                    ${estoqueControlado ? `<p style="font-size:11px;color:var(--color-secondary);margin-top:var(--space-2);">${estoqueQuantidade > 0 ? `${estoqueQuantidade} unidade(s) disponível(is)` : 'Produto esgotado'}</p>` : ''}
+                    <button type="button" class="qty-btn" onclick="alterarInputGrade('qtd_simples', 1)">+</button>
+                </div>
+            </div>
+        `;
+    } else {
+        const tituloGrade = medidas.length > 0 ? 'Medidas e Valores Disponíveis' : 'Grade de Variações Disponíveis';
+        gradeHTML = `
+            <div class="aurora-field">
+                <label class="aurora-label">${tituloGrade}</label>
+                <div style="max-height:240px; overflow-y:auto; display:flex; flex-direction:column; gap: var(--space-2);">
+                    ${combinacoes.map((item, idx) => {
+                        const precoItemFmt = window.MoneyUtils?.format ? window.MoneyUtils.format(item.preco) : `R$ ${item.preco.toFixed(2)}`;
+                        const controlaSaldo = item.estoqueVariacaoControlado === true;
+                        const saldoVariacao = Math.max(0, parseInt(item.estoqueVariacaoQuantidade, 10) || 0);
+                        const esgotada = controlaSaldo && saldoVariacao <= 0 && !venderSemEstoque;
+                        const maxQtd = venderSemEstoque ? null : (controlaSaldo ? saldoVariacao : (estoqueGlobalControlado ? estoqueQuantidade : null));
+                        const textoSaldo = controlaSaldo ? (saldoVariacao > 0 ? `${saldoVariacao} disponível(is)` : (venderSemEstoque ? 'Venda permitida sem estoque' : 'Esgotado')) : '';
+                        return `
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap: var(--space-3); padding: var(--space-2) var(--space-3); border:1px solid var(--color-border); border-radius: var(--radius-sm); ${esgotada ? 'opacity:.58;' : ''}">
+                                <div style="display:flex; flex-direction:column; min-width:0;">
+                                    <span style="font-size:13px; font-weight:600;">${escaparHTML(item.nome)}</span>
+                                    <span style="font-size:11px; color:var(--color-primary-hover);">${precoItemFmt}${item.peso ? ` · ${item.peso}g` : ''}</span>
+                                    ${textoSaldo ? `<span style="font-size:10px;color:${esgotada ? 'var(--color-danger)' : 'var(--color-secondary)'};">${textoSaldo}</span>` : ''}
+                                </div>
+                                <div style="display:flex; align-items:center; gap: var(--space-2);">
+                                    <button type="button" class="qty-btn" onclick="alterarInputGrade('qtd_var_${idx}', -1)" ${esgotada ? 'disabled' : ''}>−</button>
+                                    <input type="number" class="input-grade-qtd aurora-input" id="qtd_var_${idx}" value="0" min="0" ${maxQtd !== null ? `max="${maxQtd}"` : ''} ${esgotada ? 'disabled' : ''}
+                                           data-variacao-nome="${escaparHTML(item.nome).replace(/"/g, '&quot;')}"
+                                           data-variacao-preco="${item.preco}"
+                                           data-variacao-preco-lista="${item.precoLista ?? item.preco}"
+                                           data-variacao-peso="${item.peso || 0}"
+                                           data-variacao-estoque-controlado="${controlaSaldo ? '1' : '0'}"
+                                           data-variacao-estoque="${controlaSaldo ? saldoVariacao : ''}"
+                                           oninput="limitarInputGrade(this); calcularTotalGrade()"
+                                           style="width:58px; text-align:center; height:36px; padding-inline:0;">
+                                    <button type="button" class="qty-btn" onclick="alterarInputGrade('qtd_var_${idx}', 1)" ${esgotada ? 'disabled' : ''}>+</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top: var(--space-3);">
+                    <p style="font-size:12px; color:var(--color-secondary);">Total selecionado: <strong id="totalGradeQtd">0</strong> peças</p>
+                    <p style="font-size:14px; font-weight:700;" id="totalGradeValor">R$ 0,00</p>
+                </div>
+            </div>
+        `;
+    }
+
+    const saldoTotalVariacoes = temEstoqueIndividualVariacao
+        ? combinacoes.reduce((total, item) => total + (Number(item.estoqueVariacaoQuantidade) || 0), 0)
+        : estoqueQuantidade;
+    const avisoEstoqueHTML = estoqueControlado
+        ? `<div style="margin-top:var(--space-4);padding:var(--space-3);border:1px solid var(--color-border);border-radius:var(--radius-sm);font-size:12px;color:var(--color-secondary);">${temEstoqueIndividualVariacao
+            ? (venderSemEstoque
+                ? `Estoque registrado por medida: <strong>${saldoTotalVariacoes}</strong> unidade(s); venda sem saldo está habilitada.`
+                : (saldoTotalVariacoes > 0 ? `Estoque limitado por medida: <strong>${saldoTotalVariacoes}</strong> unidade(s) no total.` : '<strong>Todas as medidas estão esgotadas.</strong>'))
+            : (estoqueQuantidade > 0 ? `Estoque limitado: <strong>${estoqueQuantidade}</strong> unidade(s) disponível(is).` : '<strong>Produto esgotado.</strong>')}</div>`
+        : '';
+
+    const bodyHTML = `
+        <div class="produto-modal-grid">
+            <div class="media" style="border-radius:var(--radius-md); overflow:hidden; aspect-ratio:1/1; border: 1px solid var(--color-border);">
+                <img src="${imagemProduto}" alt="${produto.nome || produto.title}" style="width:100%;height:100%;object-fit:cover;">
+            </div>
+            <div class="produto-modal-info">
+                <p class="aurora-price" id="modalPrecoDinamico" style="font-size:28px;">${precoFmt}</p>
+                <p id="modalPesoDinamico" style="font-size:13px; color:var(--color-secondary);">${produto.peso ? `Peso: ${produto.peso}g` : ''}</p>
+                ${produto.sku ? `<p style="font-size:13px; color:var(--color-secondary);">SKU: ${produto.sku}</p>` : ''}
+                <div style="margin-top: var(--space-5);">${gradeHTML}</div>
+                ${avisoEstoqueHTML}
+            </div>
+        </div>
+        ${produto.descricao ? `
+            <div style="margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--color-border);">
+                <p style="font-size:13px; color:var(--color-secondary); line-height:1.8;">${formatarDescricao(produto.descricao)}</p>
+            </div>
+        ` : ''}
+    `;
+
+    const footerHTML = `<button class="aurora-btn aurora-btn--primary aurora-btn--block" onclick="confirmarAdicionarCarrinho('${produto.id}')">Adicionar à sacola</button>`;
+
+    AuroraModal.open({ title: produto.nome, bodyHTML, footerHTML });
+    calcularTotalGrade();
+}
+
+        function limitarInputGrade(input) {
+            if (!input) return;
+            const min = Number.parseInt(input.getAttribute('min'), 10) || 0;
+            const maxAttr = input.getAttribute('max');
+            const max = maxAttr === null ? Infinity : Math.max(min, Number.parseInt(maxAttr, 10) || 0);
+            const valor = Number.parseInt(input.value, 10);
+            input.value = String(Math.min(max, Math.max(min, Number.isFinite(valor) ? valor : min)));
+        }
+
+        function alterarInputGrade(id, delta) {
+            const input = document.getElementById(id);
+            if (!input || input.disabled) return;
+            const min = Number.parseInt(input.getAttribute('min'), 10) || 0;
+            const maxAttr = input.getAttribute('max');
+            const max = maxAttr === null ? Infinity : Math.max(min, Number.parseInt(maxAttr, 10) || 0);
+            input.value = Math.min(max, Math.max(min, (Number.parseInt(input.value, 10) || 0) + delta));
+            calcularTotalGrade();
+        }
+
+        function calcularTotalGrade() {
+            let totalQtd = 0;
+            let totalValor = 0;
+            let primeiroPrecoEncontrado = null;
+            let primeiroPesoEncontrado = null;
+
+            document.querySelectorAll('.input-grade-qtd').forEach(input => {
+                const qtd = parseInt(input.value) || 0;
+                const preco = parseFloat(input.getAttribute('data-variacao-preco')) || 0;
+                if (qtd > 0 && primeiroPrecoEncontrado === null) {
+                    primeiroPrecoEncontrado = preco;
+                    primeiroPesoEncontrado = parseFloat(input.getAttribute('data-variacao-peso')) || 0;
+                }
+                totalQtd += qtd;
+                totalValor += (qtd * preco);
+            });
+
+            const totalEl = document.getElementById('totalGradeQtd');
+            if (totalEl) totalEl.innerText = totalQtd;
+
+            const totalValorEl = document.getElementById('totalGradeValor');
+            if (totalValorEl) {
+                totalValorEl.innerText = window.MoneyUtils?.format ? window.MoneyUtils.format(totalValor) : `R$ ${totalValor.toFixed(2)}`;
+            }
+
+            // Atualiza o preço em destaque no topo do modal com base na seleção ou primeira variação
+            const modalPrecoDinamico = document.getElementById('modalPrecoDinamico');
+            if (modalPrecoDinamico) {
+                let precoParaMostrar = primeiroPrecoEncontrado;
+                if (precoParaMostrar === null) {
+                    const primeiroInput = document.querySelector('.input-grade-qtd');
+                    if (primeiroInput) precoParaMostrar = parseFloat(primeiroInput.getAttribute('data-variacao-preco')) || 0;
+                }
+                if (precoParaMostrar > 0) {
+                    modalPrecoDinamico.innerText = window.MoneyUtils?.format ? window.MoneyUtils.format(precoParaMostrar) : `R$ ${precoParaMostrar.toFixed(2)}`;
+                }
+            }
+
+            const modalPesoDinamico = document.getElementById('modalPesoDinamico');
+            if (modalPesoDinamico) {
+                let pesoParaMostrar = primeiroPesoEncontrado;
+                if (pesoParaMostrar === null) {
+                    const primeiroInput = document.querySelector('.input-grade-qtd');
+                    if (primeiroInput) pesoParaMostrar = parseFloat(primeiroInput.getAttribute('data-variacao-peso')) || 0;
+                }
+                modalPesoDinamico.innerText = pesoParaMostrar > 0 ? `Peso: ${pesoParaMostrar}g` : '';
+            }
+        }
+
+        async function confirmarAdicionarCarrinho(produtoId) {
+            const produto = produtosDaPagina.find(p => p.id === produtoId);
+            if (!produto || !window.carrinhoService) return;
+
+    const itensParaAdicionar = [];
+    let totalSolicitado = 0;
+    document.querySelectorAll('.input-grade-qtd').forEach(input => {
+                const qtd = parseInt(input.value) || 0;
+        if (qtd > 0) {
+            totalSolicitado += qtd;
+            const variacaoNome = input.getAttribute('data-variacao-nome') || '';
+                    // Preço de TABELA: o desconto é aplicado depois, uma única vez, pelo carrinhoService
+                    const variacaoPreco = parseFloat(input.getAttribute('data-variacao-preco-lista')) || produto.preco;
+                    const variacaoPeso = parseFloat(input.getAttribute('data-variacao-peso')) || Number(produto.peso) || 0;
+                    itensParaAdicionar.push({ variacao: variacaoNome, qtd, preco: variacaoPreco, peso: variacaoPeso });
+                }
+            });
+
+    if (itensParaAdicionar.length === 0) {
+        alert('Informe a quantidade desejada em pelo menos uma variação.');
+        return;
+    }
+
+    let produtoEstoqueAtual = produto;
+    if (window.db) {
+        try {
+            const productsPath = typeof window.getAbellaPath === 'function' ? window.getAbellaPath('products') : 'abella/products';
+            const snapshot = await window.db.ref(productsPath).child(produto.id).once('value');
+            const dadosAtuais = snapshot && snapshot.exists() ? snapshot.val() : null;
+            if (!dadosAtuais || dadosAtuais.paused === true || dadosAtuais.ativo === false) {
+                alert('Este produto não está mais disponível. Atualize o catálogo e tente novamente.');
+                return;
+            }
+            produtoEstoqueAtual = { ...produto, ...dadosAtuais, id: produto.id };
+        } catch (error) {
+            console.warn('[Catálogo] Não foi possível confirmar o estoque atual no Firebase.', error);
+            const controladoNaPagina = produto.estoqueControlado === true
+                || produto.estoqueLimitadoAtivo === true || produto.controleEstoque === true
+                || (Array.isArray(produto.medidas) && produto.medidas.some(m => m && typeof m === 'object' && Object.prototype.hasOwnProperty.call(m, 'quantidade')));
+            if (controladoNaPagina) {
+                alert('Não foi possível confirmar o estoque agora. Verifique sua conexão e tente novamente.');
+                return;
+            }
+        }
+    }
+
+    const estoqueControlado = produtoEstoqueAtual.estoqueControlado === true || produtoEstoqueAtual.estoqueLimitadoAtivo === true || produtoEstoqueAtual.controleEstoque === true;
+    const estoqueQuantidade = Math.max(0, parseInt(produtoEstoqueAtual.estoqueQuantidade ?? produtoEstoqueAtual.estoque ?? 0, 10) || 0);
+    const temEstoqueIndividualVariacao = (Array.isArray(produtoEstoqueAtual.medidas) ? produtoEstoqueAtual.medidas : [])
+        .some(m => m && typeof m === 'object' && Object.prototype.hasOwnProperty.call(m, 'quantidade'))
+        || (Array.isArray(produtoEstoqueAtual.dizeres) && produtoEstoqueAtual.dizeres.some(m => m && typeof m === 'object' && Object.prototype.hasOwnProperty.call(m, 'quantidade')))
+        || produtoEstoqueAtual.variacoesEstoqueModo === 'individual';
+    if (!carrinhoService.validarAdicoes(produtoEstoqueAtual, itensParaAdicionar)) {
+        alert(temEstoqueIndividualVariacao
+            ? 'Uma das medidas não tem saldo suficiente. Confira o estoque por medida e tente novamente.'
+            : `Este produto possui apenas ${estoqueQuantidade} unidade(s) disponível(is).`);
+        return;
+    }
+
+    let adicionouTudo = true;
+    itensParaAdicionar.forEach(item => {
+                const produtoComPrecoAjustado = { ...produtoEstoqueAtual, preco: item.preco, peso: item.peso, pesoVariacao: item.peso };
+                const adicionou = carrinhoService.adicionar(produtoComPrecoAjustado, item.qtd, item.variacao);
+                if (adicionou === false) adicionouTudo = false;
+            });
+
+    if (!adicionouTudo) {
+        alert('A quantidade solicitada ultrapassa o estoque disponível desta peça.');
+        return;
+    }
+
+            atualizarContadorSacola();
+            AuroraModal.close();
+            mostrarToast(`${produto.nome} adicionado à sacola.`);
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const grid = document.getElementById('grid-produtos');
+            const loading = document.getElementById('loading');
+            const noResult = document.getElementById('no-result');
+
+            atualizarContadorSacola();
+
+            // Carrega as campanhas do painel antes de montar os cards e o modal.
+            if (window.ConfigService && typeof window.ConfigService.getSettings === 'function') {
+                await window.ConfigService.getSettings(true);
+            }
+
+            const params = new URLSearchParams(window.location.search);
+            const categoriaSolicitada = (params.get('categoria') || params.get('id') || '').toString().trim();
+            const subcategoriaSolicitada = (params.get('subcategoria') || params.get('sub') || '').toString().trim();
+            const buscaInicial = (params.get('busca') || '').toString().trim();
+            const modoCompraRapida = params.get('modo') === 'rapida';
+            const verTodosCategoria = params.get('todos') === '1';
+            // Compatibilidade com o link que já está publicado no menu:
+            // produtos.html?categoria=lancamentos&subcategoria=lancamentos
+            const rotaLegadaLancamentos = categoriaSolicitada.toLowerCase() === 'lancamentos'
+                && subcategoriaSolicitada.toLowerCase() === 'lancamentos';
+            const lancamentos = ['1', 'true'].includes((params.get('lancamentos') || '').toLowerCase())
+                || rotaLegadaLancamentos;
+            const categoriaSlug = rotaLegadaLancamentos ? '' : categoriaSolicitada;
+            const subcategoriaSlug = rotaLegadaLancamentos ? '' : subcategoriaSolicitada;
+            if (lancamentos) {
+                const mensagemVazia = document.querySelector('#no-result p');
+                if (mensagemVazia) mensagemVazia.textContent = 'Ainda não há produtos marcados como lançamento.';
+            }
+
+            // A listagem de produtos só pode ser aberta por uma subcategoria,
+            // categoria sem subcategorias ou uma busca explícita. Sem contexto,
+            // o fluxo correto retorna à home em vez de exibir o catálogo inteiro.
+            if (!modoCompraRapida && !categoriaSlug && !subcategoriaSlug && !buscaInicial && !lancamentos) {
+                window.location.replace('index.html');
+                return;
+            }
+
+            grid.innerHTML = AuroraRender.skeletonGrid(8);
+
+            try {
+                if (typeof db !== 'undefined') {
+                    const snapSettings = await db.ref('abella/settings').once('value').catch(() => null);
+                    if (snapSettings && snapSettings.exists()) {
+                        const cfg = snapSettings.val();
+
+                        // Logo do cabeçalho — mesma lógica usada em index.html e
+                        // checkout.html, que já funcionava. Faltava só aqui.
+                        const logoUrlReal = cfg.logoUrl || cfg.logo;
+                        if (logoUrlReal) {
+                            const logoImg = document.getElementById('abellaLogoImg');
+                            const logoFallback = document.getElementById('abellaLogoFallback');
+                            if (logoImg) {
+                                logoImg.src = typeof resolverImagemFirebase !== 'undefined' ? resolverImagemFirebase(logoUrlReal) : logoUrlReal;
+                                logoImg.style.display = 'block';
+                                if (logoFallback) logoFallback.style.display = 'none';
+                            }
+                        }
+
+                        const urlBannerProd = cfg.bannerProduto || cfg.banner_produto;
+                        if (urlBannerProd) {
+                            const img = document.getElementById('produtoBannerImg');
+                            img.src = typeof resolverImagemFirebase !== 'undefined' ? resolverImagemFirebase(urlBannerProd) : urlBannerProd;
+                            document.getElementById('produtoBannerWrap').classList.remove('hidden');
+                        }
+                    }
+                }
+
+                let todos = [];
+                if (typeof produtoService !== 'undefined' && typeof produtoService.listarTodos === 'function') {
+                    todos = await produtoService.listarTodos();
+                } else if (typeof db !== 'undefined') {
+                    const snap = await db.ref('abella/products').once('value');
+                    if (snap.exists()) todos = Object.entries(snap.val()).map(([id, p]) => ({ id, ...p }));
+                }
+
+                let categoriasCatalogo = {};
+                if (typeof db !== 'undefined') {
+                    const snapCategorias = await db.ref('abella/categories').once('value').catch(() => null);
+                    if (snapCategorias && snapCategorias.exists()) categoriasCatalogo = snapCategorias.val() || {};
+                }
+
+                let filtrados = todos.filter(p => p && p.ativo !== false && p.paused !== true);
+                const vitrineContainer = document.getElementById('vitrine-container');
+                filtrados.forEach(p => {
+                    p._ehVitrine = p.vitrine === true || p.isVitrine === true || p.showcase === true || p.tipo === 'vitrine';
+                });
+                filtrados.sort((a, b) => (b._ehVitrine === true) - (a._ehVitrine === true));
+
+                // Lançamentos são os mesmos produtos do catálogo, filtrados pelo campo
+                // salvo no editor; não há cópia nem cadastro paralelo.
+                if (lancamentos) {
+                    const produtosLancamentos = filtrados
+                        .filter(p => (p.lancamento === true || p.lancamento === 'true' || p.lancamento === 1) && !p._ehVitrine)
+                        .sort((a, b) => Number(b.lancamentoEm || 0) - Number(a.lancamentoEm || 0));
+                    filtrados = produtosLancamentos;
+
+                    const filtrosLancamentos = document.getElementById('filtros-lancamentos');
+                    const selectCategoria = document.getElementById('filtro-categoria-lancamentos');
+                    const selectSubcategoria = document.getElementById('filtro-subcategoria-lancamentos');
+                    filtrosLancamentos?.classList.remove('hidden');
+
+                    const rotuloSlug = slug => String(slug || '').replace(/-/g, ' ').replace(/\b\w/g, letra => letra.toUpperCase());
+                    const buscarCategoria = slug => categoriasCatalogo[slug] || Object.entries(categoriasCatalogo)
+                        .find(([id, cat]) => String(cat?.slug || id).toLowerCase() === String(slug).toLowerCase())?.[1];
+                    const nomeCategoria = slug => {
+                        const categoria = buscarCategoria(slug);
+                        return categoria?.name || categoria?.nome || rotuloSlug(slug);
+                    };
+                    const nomeSubcategoria = (categoriaSlug, subcategoriaSlug) => {
+                        const categoria = buscarCategoria(categoriaSlug);
+                        const subs = categoria?.subcategories || categoria?.subcategorias || {};
+                        const sub = subs[subcategoriaSlug];
+                        return sub?.name || sub?.nome || sub?.title || rotuloSlug(subcategoriaSlug);
+                    };
+                    const preencherSelect = (select, opcoes, valorAtual) => {
+                        if (!select) return '';
+                        const textoInicial = select.options[0]?.textContent || 'Todas';
+                        select.replaceChildren(new Option(textoInicial, ''));
+                        opcoes.forEach(({ valor, rotulo }) => select.add(new Option(rotulo, valor)));
+                        const selecionado = opcoes.find(opcao => opcao.valor.toLowerCase() === String(valorAtual || '').toLowerCase());
+                        select.value = selecionado?.valor || '';
+                        return select.value;
+                    };
+
+                    const categoriasDisponiveis = [...new Set(produtosLancamentos
+                        .map(p => String(p.categoriaId || p.category || '').trim()).filter(Boolean))]
+                        .sort((a, b) => nomeCategoria(a).localeCompare(nomeCategoria(b), 'pt-BR'));
+                    const categoriasOpcoes = categoriasDisponiveis.map(valor => ({ valor, rotulo: nomeCategoria(valor) }));
+                    let categoriaSelecionada = preencherSelect(selectCategoria, categoriasOpcoes, categoriaSlug);
+                    if (!categoriaSelecionada && subcategoriaSlug) {
+                        categoriaSelecionada = String(produtosLancamentos.find(p =>
+                            String(p.subcategoriaId || p.subcategory || '').toLowerCase() === subcategoriaSlug.toLowerCase()
+                        )?.categoriaId || produtosLancamentos.find(p =>
+                            String(p.subcategoriaId || p.subcategory || '').toLowerCase() === subcategoriaSlug.toLowerCase()
+                        )?.category || '');
+                        if (selectCategoria) selectCategoria.value = categoriaSelecionada;
+                    }
+
+                    const montarSubcategorias = (catSelecionada, subSelecionada = '') => {
+                        const produtosDaCategoria = produtosLancamentos.filter(p => !catSelecionada
+                            || String(p.categoriaId || p.category || '').toLowerCase() === catSelecionada.toLowerCase());
+                        const subCategorias = new Map();
+                        produtosDaCategoria.forEach(p => {
+                            const sub = String(p.subcategoriaId || p.subcategory || '').trim();
+                            if (sub && !subCategorias.has(sub)) subCategorias.set(sub, String(p.categoriaId || p.category || catSelecionada || ''));
+                        });
+                        const opcoes = [...subCategorias.entries()]
+                            .map(([valor, catDoProduto]) => ({ valor, rotulo: nomeSubcategoria(catSelecionada || catDoProduto, valor) }))
+                            .sort((a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR'));
+                        return preencherSelect(selectSubcategoria, opcoes, subSelecionada);
+                    };
+                    montarSubcategorias(categoriaSelecionada, subcategoriaSlug);
+
+                    if (selectCategoria) selectCategoria.addEventListener('change', () => {
+                        const url = new URL(window.location.href);
+                        url.searchParams.set('lancamentos', '1');
+                        if (selectCategoria.value) url.searchParams.set('categoria', selectCategoria.value);
+                        else url.searchParams.delete('categoria');
+                        url.searchParams.delete('subcategoria');
+                        url.searchParams.delete('sub');
+                        window.location.href = url.toString();
+                    });
+                    if (selectSubcategoria) selectSubcategoria.addEventListener('change', () => {
+                        const url = new URL(window.location.href);
+                        url.searchParams.set('lancamentos', '1');
+                        if (selectCategoria?.value) url.searchParams.set('categoria', selectCategoria.value);
+                        else url.searchParams.delete('categoria');
+                        if (selectSubcategoria.value) url.searchParams.set('subcategoria', selectSubcategoria.value);
+                        else url.searchParams.delete('subcategoria');
+                        url.searchParams.delete('sub');
+                        window.location.href = url.toString();
+                    });
+                }
+
+                if (categoriaSlug) {
+                    filtrados = filtrados.filter(p =>
+                        String(p.categoriaId || p.category || '').toLowerCase() === categoriaSlug.toLowerCase()
+                    );
+                }
+                if (subcategoriaSlug) {
+                    filtrados = filtrados.filter(p =>
+                        String(p.subcategoriaId || p.subcategory || '').toLowerCase() === subcategoriaSlug.toLowerCase()
+                    );
+                }
+
+                let navegandoCategoriasCompraRapida = false;
+                if (modoCompraRapida && !buscaInicial) {
+                    const categoriaAtiva = Object.entries(categoriasCatalogo).find(([id, categoria]) =>
+                        String(id).toLowerCase() === categoriaSlug.toLowerCase()
+                        || String(categoria?.slug || '').toLowerCase() === categoriaSlug.toLowerCase()
+                    )?.[1];
+                    const subcategoriasAtivas = Object.values(categoriaAtiva?.subcategories || categoriaAtiva?.subcategorias || {})
+                        .filter(sub => sub && sub.ativo !== false && sub.active !== false && sub.paused !== true);
+                    navegandoCategoriasCompraRapida = !categoriaSlug
+                        || (!subcategoriaSlug && !verTodosCategoria && subcategoriasAtivas.length > 0);
+                    if (navegandoCategoriasCompraRapida) filtrados = [];
+                }
+
+                produtosDaPagina = filtrados;
+                window.produtosDaPagina = produtosDaPagina;
+
+                const tituloCase = (slug) => String(slug || '').replace(/-/g, ' ')
+                    .replace(/\b\w/g, c => c.toUpperCase());
+
+                const nomeExibicao = modoCompraRapida && !categoriaSlug && !buscaInicial
+                    ? 'Compra rápida — escolha uma categoria'
+                    : (buscaInicial
+                    ? `Resultados para "${buscaInicial}"`
+                    : (lancamentos
+                        ? (subcategoriaSlug ? `${tituloCase(subcategoriaSlug)} — Lançamentos` : (categoriaSlug ? `${tituloCase(categoriaSlug)} — Lançamentos` : 'Lançamentos'))
+                        : (subcategoriaSlug ? tituloCase(subcategoriaSlug) : (categoriaSlug ? tituloCase(categoriaSlug) : 'Todos os produtos'))));
+
+                document.getElementById('categoriaNome').innerText = nomeExibicao;
+                const resumo = document.getElementById('categoriaResumo');
+                if (resumo) {
+                    resumo.innerText = modoCompraRapida
+                        ? 'Navegue por categorias e subcategorias ou busque pelo nome/SKU. Itens com variações continuam usando a seleção de grade existente.'
+                        : (lancamentos
+                        ? 'Confira as novidades do catálogo. Abra qualquer peça para escolher as variações e adicioná-la ao mesmo pedido do restante dos produtos.'
+                        : (subcategoriaSlug
+                            ? `Veja a vitrine ambientada e os modelos de ${nomeExibicao} disponíveis para compra no atacado. Selecione uma peça para conferir detalhes, variações e adicionar ao pedido.`
+                            : `Explore os modelos de ${nomeExibicao} no catálogo da Abella Joias e avance diretamente para o seu pedido.`));
+                }
+
+                const crumbs = [{ label: 'Home', href: 'index.html' }];
+                if (lancamentos) crumbs.push({ label: 'Lançamentos', ...(buscaInicial ? { href: 'produtos.html?lancamentos=1' } : {}) });
+                if (categoriaSlug) crumbs.push({ label: categoriaSlug.replace(/-/g, ' '), href: lancamentos
+                    ? `produtos.html?lancamentos=1&categoria=${encodeURIComponent(categoriaSlug)}`
+                    : `subcategorias.html?categoria=${encodeURIComponent(categoriaSlug)}` });
+                if (subcategoriaSlug) crumbs.push({ label: subcategoriaSlug.replace(/-/g, ' ') });
+                if (buscaInicial) crumbs.push({ label: `Busca: ${buscaInicial}` });
+                if (crumbs.length === 1) crumbs.push({ label: 'Produtos' });
+                document.getElementById('breadcrumb-slot').innerHTML = AuroraRender.breadcrumb(crumbs);
+
+                // SEO IQ200 — title, description, canonical, OG e schemas dinâmicos por categoria/subcategoria
+                (function seoDinamicoListagem() {
+                    if (buscaInicial) return; // páginas de busca interna não precisam competir por indexação
+
+                    const setMeta = (attr, val, content) => {
+                        let el = document.querySelector(`meta[${attr}="${val}"]`);
+                        if (!el) { el = document.createElement('meta'); el.setAttribute(attr, val); document.head.appendChild(el); }
+                        el.setAttribute('content', content);
+                    };
+                    const setLink = (rel, href) => {
+                        let el = document.querySelector(`link[rel="${rel}"]`);
+                        if (!el) { el = document.createElement('link'); el.setAttribute('rel', rel); document.head.appendChild(el); }
+                        el.setAttribute('href', href);
+                    };
+
+                    const qtd = filtrados.length;
+                    const tituloSeo = lancamentos
+                        ? 'Lançamentos de Joias no Atacado | Abella Joias'
+                        : (subcategoriaSlug
+                            ? `${tituloCase(subcategoriaSlug)} Atacado | Abella Joias`
+                            : (categoriaSlug ? `${tituloCase(categoriaSlug)} Atacado | Abella Joias` : 'Catálogo Completo Atacado | Abella Joias'));
+                    const descSeo = (lancamentos
+                        ? `Conheça os lançamentos da Abella Joias: novidades em joias no bruto para revenda, direto de fábrica em Limeira-SP. Confira os modelos disponíveis e monte seu pedido.`
+                        : (subcategoriaSlug
+                            ? `Compre ${tituloCase(subcategoriaSlug)} no atacado direto de fábrica em Limeira-SP. ${qtd} modelos disponíveis, preço de fábrica e entrega para todo o Brasil. Abella Joias.`
+                            : (categoriaSlug
+                                ? `Confira todos os modelos de ${tituloCase(categoriaSlug)} no atacado da Abella Joias. Preço de fábrica, qualidade garantida e envio para todo o Brasil.`
+                                : `Catálogo completo Abella Joias: semijoias e joias no bruto no atacado, direto de fábrica em Limeira-SP.`))).slice(0, 158);
+
+                    const baseUrl = 'https://catalogo.abellajoias.com.br' + window.location.pathname;
+                    const canonicalUrl = lancamentos
+                        ? `${baseUrl}?lancamentos=1${categoriaSlug ? `&categoria=${encodeURIComponent(categoriaSlug)}` : ''}${subcategoriaSlug ? `&subcategoria=${encodeURIComponent(subcategoriaSlug)}` : ''}`
+                        : (categoriaSlug
+                            ? `${baseUrl}?categoria=${encodeURIComponent(categoriaSlug)}${subcategoriaSlug ? `&subcategoria=${encodeURIComponent(subcategoriaSlug)}` : ''}`
+                            : baseUrl);
+
+                    // Usa a imagem vitrine desta subcategoria como imagem social, se existir
+                    const vitrineDaPagina = filtrados.find(p => p._ehVitrine);
+                    const imagemSeo = (vitrineDaPagina && (vitrineDaPagina.imagem || vitrineDaPagina.image))
+                        || (lancamentos && filtrados[0] && (filtrados[0].imagem || filtrados[0].image))
+                        || window.AURORA_FALLBACK_IMAGE;
+
+                    document.title = tituloSeo;
+                    setMeta('name', 'description', descSeo);
+                    setMeta('name', 'robots', qtd > 0 ? 'index, follow' : 'noindex, follow');
+                    setLink('canonical', canonicalUrl);
+
+                    setMeta('property', 'og:title', tituloSeo);
+                    setMeta('property', 'og:description', descSeo);
+                    setMeta('property', 'og:image', imagemSeo);
+                    setMeta('property', 'og:url', canonicalUrl);
+                    setMeta('property', 'og:type', 'website');
+                    setMeta('name', 'twitter:card', 'summary_large_image');
+                    setMeta('name', 'twitter:title', tituloSeo);
+                    setMeta('name', 'twitter:description', descSeo);
+                    setMeta('name', 'twitter:image', imagemSeo);
+
+                    // BreadcrumbList — reaproveita os mesmos crumbs já usados no visual
+                    const breadcrumbSchema = {
+                        "@context": "https://schema.org",
+                        "@type": "BreadcrumbList",
+                        "itemListElement": crumbs.map((c, i) => ({
+                            "@type": "ListItem",
+                            "position": i + 1,
+                            "name": c.label.replace(/\b\w/g, ch => ch.toUpperCase()),
+                            ...(c.href ? { "item": 'https://catalogo.abellajoias.com.br/' + c.href } : {})
+                        }))
+                    };
+
+                    // ItemList — os produtos vendáveis exibidos nesta listagem (não inclui a peça vitrine)
+                    const itemListSchema = {
+                        "@context": "https://schema.org",
+                        "@type": "ItemList",
+                        "name": tituloSeo,
+                        "numberOfItems": filtrados.filter(p => !p._ehVitrine).length,
+                        "itemListElement": filtrados.filter(p => !p._ehVitrine).slice(0, 50).map((p, i) => ({
+                            "@type": "ListItem",
+                            "position": i + 1,
+                            "item": {
+                                "@type": "Product",
+                                "name": p.nome,
+                                "image": p.imagem || imagemSeo,
+                                "sku": p.sku || p.codigo || p.id,
+                                "brand": { "@type": "Brand", "name": "Abella Joias" },
+                                "offers": {
+                                    "@type": "Offer",
+                                    "priceCurrency": "BRL",
+                                    "price": Number(p.preco) || 0,
+                                    "availability": (p.estoque > 0 || p.paused === false) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock"
+                                }
+                            }
+                        }))
+                    };
+
+                    let scriptTag = document.getElementById('iq200-listagem-schema');
+                    if (!scriptTag) {
+                        scriptTag = document.createElement('script');
+                        scriptTag.id = 'iq200-listagem-schema';
+                        scriptTag.type = 'application/ld+json';
+                        document.head.appendChild(scriptTag);
+                    }
+                    scriptTag.textContent = JSON.stringify([breadcrumbSchema, itemListSchema]);
+                })();
+
+                loading.classList.add('hidden');
+
+                const vitrines = filtrados.filter(p => p._ehVitrine);
+                const produtosCatalogo = filtrados.filter(p => !p._ehVitrine);
+
+                if (vitrineContainer) {
+                    if (vitrines.length > 0) {
+                        vitrineContainer.innerHTML = vitrines.map(p => {
+                            const nomeVitrine = p.nome || p.name || p.title || 'Vitrine da coleção';
+                            const imgV = typeof resolverImagemFirebase === 'function'
+                                ? resolverImagemFirebase(p.imagem || p.image || '')
+                                : (p.imagem || p.image || window.AURORA_FALLBACK_IMAGE || 'images/fallback.jpg');
+                            const legenda = p.legendaVitrine || p.descricao || 'Veja como esta coleção fica no corpo.';
+                            const altVitrine = typeof window.SeoAltGenerator !== 'undefined'
+                                ? window.SeoAltGenerator.gerarAltVitrine(p)
+                                : nomeVitrine;
+                            return `<div class="col-12" data-vitrine-id="${p.id}" data-aurora-reveal style="max-width:860px; margin-inline:auto;">
+                                <figure class="aurora-card media" style="position:relative; aspect-ratio:16/9; overflow:hidden; margin:0;">
+                                    <img src="${imgV}" alt="${altVitrine}" loading="lazy" style="width:100%;height:100%;object-fit:cover;" onerror="this.onerror=null;this.src='${window.AURORA_FALLBACK_IMAGE || 'images/fallback.jpg'}'">
+                                    <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(30,26,20,.85),rgba(30,26,20,.08) 60%,transparent);"></div>
+                                    <figcaption style="position:absolute;left:0;right:0;bottom:0;padding:var(--space-5);">
+                                        <p style="font-family:var(--font-heading);color:#fff;font-size:clamp(16px,2.4vw,26px);font-weight:600;">${nomeVitrine}</p>
+                                        <p style="color:rgba(255,255,255,.8);font-size:13px;margin-top:var(--space-1);">${formatarDescricao(legenda)}</p>
+                                    </figcaption>
+                                </figure>
+                            </div>`;
+                        }).join('');
+                        // Busca ativa (via URL ?busca= ao carregar a página) esconde a vitrine —
+                        // ela não é um produto pesquisável, então não deve aparecer misturada aos resultados.
+                        if (buscaInicial) {
+                            vitrineContainer.classList.add('hidden');
+                        } else {
+                            vitrineContainer.classList.remove('hidden');
+                        }
+                    } else {
+                        vitrineContainer.innerHTML = '';
+                        vitrineContainer.classList.add('hidden');
+                    }
+                }
+
+                if (produtosCatalogo.length === 0) {
+                    grid.innerHTML = '';
+                    noResult.classList.toggle('hidden', navegandoCategoriasCompraRapida);
+                } else {
+                    noResult.classList.add('hidden');
+                    grid.innerHTML = produtosCatalogo.map(p => {
+                        const html = AuroraRender.productCard(p, 'abrirProduto');
+                        return `<div class="col-3" data-produto-id="${p.id}" data-aurora-reveal>${html}</div>`;
+                    }).join('');
+                }
+
+                if (window.CompraRapida) {
+                    window.CompraRapida.decorarGrade(grid, produtosCatalogo);
+                    window.CompraRapida.atualizarVisibilidade();
+                    window.CompraRapida.atualizarSacola();
+                }
+
+                // Compra Completa: cada card ganha um botão "Comprar" (a Compra Rápida já recebe o dela
+                // acima). Ele abre o mesmo modal de compra, onde se escolhe quantidade e variação.
+                if (!(window.CompraRapida && window.CompraRapida.ativo)) {
+                    decorarBotoesComprar(grid, produtosCatalogo);
+                }
+
+                if (window.AuroraAnimations) AuroraAnimations.initReveal();
+
+                // SEO IQ200 — ImageObject para as fotos vitrine exibidas nesta página (Google Imagens)
+                (function injetarImageObjectVitrine() {
+                    const vitrinesDaPagina = filtrados.filter(p => p._ehVitrine);
+                    if (vitrinesDaPagina.length === 0) return;
+
+                    const baseUrl = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/');
+                    const imageList = vitrinesDaPagina.map(p => {
+                        const catDaPeca = String(p.categoriaId || p.category || '').trim();
+                        const subDaPeca = String(p.subcategoriaId || p.subcategory || '').trim();
+                        const href = catDaPeca
+                            ? `${baseUrl}produtos.html?categoria=${encodeURIComponent(catDaPeca)}${subDaPeca ? `&subcategoria=${encodeURIComponent(subDaPeca)}` : ''}`
+                            : `${baseUrl}produtos.html`;
+                        return {
+                            "@type": "ImageObject",
+                            "contentUrl": p.imagem || window.AURORA_FALLBACK_IMAGE,
+                            "name": p.nome,
+                            "caption": p.legendaVitrine || p.descricao || p.nome,
+                            "representativeOfPage": true,
+                            "url": href
+                        };
+                    });
+
+                    let scriptTag = document.getElementById('iq200-vitrine-schema');
+                    if (!scriptTag) {
+                        scriptTag = document.createElement('script');
+                        scriptTag.id = 'iq200-vitrine-schema';
+                        scriptTag.type = 'application/ld+json';
+                        document.head.appendChild(scriptTag);
+                    }
+                    scriptTag.textContent = JSON.stringify({
+                        "@context": "https://schema.org",
+                        "@graph": imageList
+                    });
+                })();
+
+                const inputBusca = document.getElementById('busca');
+                if (inputBusca) {
+                    const normalizar = (txt) => String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+                    const indiceBusca = new Map();
+                    produtosCatalogo.forEach(p => {
+                        const partes = [
+                            p.nome, p.sku, p.codigo, p.descricao,
+                            p.categoriaId, p.subcategoriaId,
+                            ...(Array.isArray(p.dizeres) ? p.dizeres.map(v => normalizarValorVariacao(v)) : []),
+                            ...(Array.isArray(p.iniciais) ? p.iniciais.map(v => normalizarValorVariacao(v)) : [])
+                        ];
+                        indiceBusca.set(p.id, normalizar(partes.filter(Boolean).join(' ')));
+                    });
+
+                    function aplicarFiltroBusca(valor) {
+                        const termo = normalizar(valor).trim();
+                        const cards = grid.querySelectorAll('[data-produto-id]');
+                        let achou = false;
+                        cards.forEach(card => {
+                            const idProduto = card.getAttribute('data-produto-id');
+                            const p = produtosCatalogo.find(item => item.id === idProduto);
+                            if (!p) return;
+                            const alvo = indiceBusca.get(idProduto) || '';
+                            const visivel = !termo || alvo.includes(termo);
+                            card.style.display = visivel ? '' : 'none';
+                            if (visivel) achou = true;
+                        });
+                        noResult.classList.toggle('hidden', achou || produtosCatalogo.length === 0);
+
+                        // Com busca ativa, some com a vitrine — ela não é um produto pesquisável
+                        // e não deve aparecer misturada aos resultados. Volta quando o campo é limpo.
+                        if (vitrineContainer && vitrines.length > 0) {
+                            vitrineContainer.classList.toggle('hidden', !!termo);
+                        }
+                    }
+
+                    if (buscaInicial) {
+                        inputBusca.value = buscaInicial;
+                        aplicarFiltroBusca(buscaInicial);
+                    }
+
+                    inputBusca.addEventListener('input', (e) => {
+                        aplicarFiltroBusca(e.target.value);
+
+                        const novaUrl = new URL(window.location.href);
+                        if (e.target.value.trim()) {
+                            novaUrl.searchParams.set('busca', e.target.value.trim());
+                        } else {
+                            novaUrl.searchParams.delete('busca');
+                        }
+                        window.history.replaceState({}, '', novaUrl);
+                    });
+                }
+
+            } catch (error) {
+                console.error('Erro ao carregar produtos:', error);
+                loading.classList.add('hidden');
+                loading.innerHTML = `<p style="color:var(--color-danger);font-size:13px;">⚠️ Erro técnico ao carregar produtos.</p>`;
+            }
+        });
+    </script>
+    <script src="./js/compra-rapida.js"></script>
+</body>
+</html>

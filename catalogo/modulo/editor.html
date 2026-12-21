@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <style id="auth-guard-hide">html{visibility:hidden !important;}</style>
+  <meta charset="UTF-8" />
+      <meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Editor V7 • Gestão Avançada</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+
+  <!-- Dependências do Catálogo (Garantem que o ImageHelper oficial funcione aqui também) -->
+  <script src="../js/firebase/firebase-config.js"></script>
+  <script src="js/auth-guard.js"></script>
+  <script src="../js/utils/image-helper.js"></script>
+
+  <style>
+    .input-dark {
+      background-color: rgb(24 24 27);
+      border: 1px solid rgb(39 39 42);
+      color: white;
+      border-radius: 0.5rem;
+      padding: 0.75rem;
+      width: 100%;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+    }
+    .input-dark:focus { outline: none; border-color: #caa85c; }
+    .tag-row-with-quantity { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) auto; }
+    .tag-row-no-quantity { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto; }
+    .tab-btn.active {
+      background: #caa85c;
+      color: black;
+      font-weight: 700;
+      border-radius: 0.75rem;
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+    }
+    .tab-btn {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: white;
+      border-radius: 0.75rem;
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .tab-btn:hover { background: rgba(255,255,255,0.10); }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 4px; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { width: 100%; min-width: 0; overflow-x: hidden; }
+    #drawer { max-width: 100vw; }
+    #drawerContent { min-width: 0; overflow-wrap: anywhere; }
+    #drawerContent button { max-width: 100%; white-space: normal; }
+    @media (max-width: 640px) {
+      body { font-size: 14px; }
+      body > div.max-w-7xl { width: 100%; max-width: 100%; padding: .75rem; }
+      header { padding: 1rem !important; }
+      header h1 { font-size: 1.25rem; line-height: 1.35; }
+      header p { max-width: 100%; line-height: 1.4; }
+      header > div > div:last-child { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      header > div > div:last-child button { width: 100%; min-height: 2.75rem; padding: .65rem .5rem !important; white-space: normal; line-height: 1.2; }
+      section.flex.gap-2.mb-4 { flex-wrap: wrap; }
+      .tab-btn { flex: 1 1 calc(50% - .5rem); min-width: 0; min-height: 2.75rem; padding: .65rem .5rem !important; white-space: normal; line-height: 1.2; }
+      #tab-produtos > div, #tab-categorias > div, #tab-subcategorias > div { min-width: 0; overflow: hidden; }
+      #drawer > div { padding: 1rem; }
+      #drawer h2 { max-width: 70%; overflow-wrap: anywhere; }
+      #drawerContent .grid { min-width: 0; }
+      #drawerContent .grid > * { min-width: 0; }
+      #drawerContent .flex { flex-wrap: wrap; }
+      #drawerContent .input-dark, #drawerContent select, #drawerContent textarea { max-width: 100%; }
+      .tag-row-with-quantity, .tag-row-no-quantity { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
+      .tag-row-with-quantity .tag-value-input, .tag-row-no-quantity .tag-value-input { grid-column: span 2; }
+    }
+  </style>
+
+
+</head>
+
+<body class="bg-black text-white">
+  <div class="max-w-7xl mx-auto p-4">
+
+    <!-- HEADER -->
+    <header class="bg-zinc-950 border border-zinc-900 rounded-2xl p-5 mb-4">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-[#caa85c]">Super Editor V7</h1>
+          <p class="text-xs text-zinc-500">Controle Total • Criação, Edição e Imagens Sincronizadas em Espelho</p>
+        </div>
+        <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+          <button id="btnCriarNovo" onclick="abrirCriacaoPorAba()"
+                  class="px-4 py-2 bg-[#caa85c] text-black rounded-xl text-xs font-bold hover:bg-opacity-90 transition-all">
+            ➕ Criar Item
+          </button>
+          <button id="btnRefresh"
+                  class="px-4 py-2 bg-zinc-900 border border-zinc-800 text-zinc-300 rounded-xl text-xs font-bold hover:bg-zinc-800 transition-all">
+            🔄 Sincronizar Vitrine
+          </button>
+          <button onclick="AuthGuard.logout()"
+                  class="px-4 py-2 bg-zinc-900 border border-zinc-800 text-zinc-400 rounded-xl text-xs font-bold hover:text-rose-400 hover:border-rose-900 transition-all">
+            Sair
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ESTATÍSTICAS -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+      <div class="bg-zinc-950 border border-zinc-900 rounded-xl p-4">
+        <div class="text-zinc-500 text-[10px] uppercase tracking-wider mb-1">Produtos</div>
+        <div id="statProdutos" class="text-2xl font-bold">0</div>
+      </div>
+      <div class="bg-zinc-950 border border-zinc-900 rounded-xl p-4">
+        <div class="text-zinc-500 text-[10px] uppercase tracking-wider mb-1">Categorias</div>
+        <div id="statCategorias" class="text-2xl font-bold">0</div>
+      </div>
+      <div class="bg-zinc-950 border border-zinc-900 rounded-xl p-4">
+        <div class="text-zinc-500 text-[10px] uppercase tracking-wider mb-1">Subcategorias</div>
+        <div id="statSubs" class="text-2xl font-bold">0</div>
+      </div>
+      <div class="bg-zinc-950 border border-zinc-900 rounded-xl p-4">
+        <div class="text-zinc-500 text-[10px] uppercase tracking-wider mb-1">Pausados</div>
+        <div id="statPausados" class="text-2xl font-bold">0</div>
+      </div>
+    </section>
+
+    <!-- FILTROS -->
+    <section class="bg-zinc-950 border border-zinc-900 rounded-xl p-4 mb-4">
+      <div class="grid md:grid-cols-6 gap-3">
+        <input id="buscaGlobal" type="text"
+               class="w-full md:col-span-2 bg-zinc-900 border border-zinc-800 rounded-lg p-3 text-sm focus:outline-none focus:border-zinc-600"
+               placeholder="Buscar SKU, Nome, Categoria..." />
+        <select id="filtroTipo" class="bg-zinc-900 border border-zinc-800 rounded-lg p-3 text-sm focus:outline-none">
+          <option value="todos">Todos</option>
+          <option value="produto">Produtos</option>
+          <option value="categoria">Categorias</option>
+          <option value="subcategoria">Subcategorias</option>
+        </select>
+        <select id="filtroCategoria" class="bg-zinc-900 border border-zinc-800 rounded-lg p-3 text-sm focus:outline-none">
+          <option value="">Todas Categorias</option>
+        </select>
+        <select id="filtroSubcategoria" class="bg-zinc-900 border border-zinc-800 rounded-lg p-3 text-sm focus:outline-none">
+          <option value="">Todas Subcategorias</option>
+        </select>
+        <select id="filtroLancamento" class="bg-zinc-900 border border-zinc-800 rounded-lg p-3 text-sm focus:outline-none">
+          <option value="">Todos os produtos</option>
+          <option value="sim">🚀 Só lançamentos</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- ABAS -->
+    <section class="flex gap-2 mb-4">
+      <button class="tab-btn active" data-tab="produtos" type="button">📦 Produtos</button>
+      <button class="tab-btn" data-tab="categorias" type="button">📁 Categorias</button>
+      <button class="tab-btn" data-tab="subcategorias" type="button">🌿 Subcategorias</button>
+    </section>
+    
+    <!-- CONTEÚDO DAS ABAS -->
+    <section>
+      <div id="tab-produtos" class="grid grid-cols-1 gap-3"></div>
+      <div id="tab-categorias" class="hidden grid grid-cols-1 gap-3"></div>
+      <div id="tab-subcategorias" class="hidden grid grid-cols-1 gap-3"></div>
+    </section>
+
+    <div id="status" class="text-xs text-zinc-500 mt-6"></div>
+  </div>
+
+  <!-- DRAWER LATERAL -->
+  <div id="drawer"
+       class="fixed top-0 right-0 h-full w-full sm:w-[540px] bg-zinc-950 border-l border-zinc-800 hidden z-50 overflow-y-auto shadow-2xl">
+    <div class="p-5">
+      <div class="flex justify-between items-center mb-5 sticky top-0 bg-zinc-950 pb-3 border-b border-zinc-900 z-10">
+        <h2 id="drawerTitle" class="text-lg font-bold text-[#caa85c]">Editor</h2>
+        <button type="button" onclick="fecharDrawer()"
+                class="text-zinc-400 hover:text-white bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+          ✕ Fechar
+        </button>
+      </div>
+      <div id="drawerContent"></div>
+    </div>
+  </div>
+
+  <script>
+  // ============================================================
+  // UTILITÁRIOS GLOBAIS E CONFIGURAÇÃO
+  // ============================================================
+  function resolverDB() {
+    if (window.db) return window.db;
+    if (window.firebase && window.firebase.apps && window.firebase.apps.length > 0)
+      return window.firebase.database();
+    return null;
+  }
+
+  const statusEl = document.getElementById('status');
+
+  const STATE = {
+    db: null,
+    produtos: [],
+    categorias: {},
+    buscaDebounceTimer: null
+  };
+
+  const CONFIG = {
+    debounceBusca: 200,
+    firebaseRetries: 30,
+    firebaseRetryDelay: 100
+  };
+
+  // Camada de compatibilidade de campos do banco
+const DataService = {
+  getSubcategory(obj) { return obj?.subcategory ?? obj?.subCategory ?? ''; },
+  getImage(obj)       { return obj?.imagem ?? obj?.image ?? obj?.img ?? ''; },
+  getPrice(obj)       { return Number(obj?.preco ?? obj?.price ?? 0); },
+  getWeight(obj)      { return Number(obj?.peso ?? obj?.weight ?? 0); },
+  getDesc(obj)        { return obj?.description ?? obj?.descricao ?? ''; },
+  
+  getDizeres(obj)     { 
+    const raw = Array.isArray(obj?.dizeres) ? obj.dizeres : (Array.isArray(obj?.sayings) ? obj.sayings : []);
+    return raw.map(item => typeof item === 'object' && item !== null ? item : { texto: item, preco: 0, peso: 0 });
+  },
+  getIniciais(obj)    { 
+    const raw = Array.isArray(obj?.iniciais) ? obj.iniciais : (Array.isArray(obj?.initials) ? obj.initials : []);
+    return raw.map(item => typeof item === 'object' && item !== null ? item : { texto: item, preco: 0, peso: 0 });
+  }
+};
+
+  function setStatus(msg, type = 'info') {
+    const color = type === 'error' ? 'text-red-400' : type === 'ok' ? 'text-green-400' : 'text-zinc-500';
+    statusEl.className = `text-xs mt-6 ${color}`;
+    statusEl.textContent = msg;
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;');
+  }
+
+  function escapeAttr(str) {
+    return String(str ?? '').replaceAll("'", "\\'").replaceAll('"', '&quot;');
+  }
+
+  function gerarSlug(texto) {
+    return texto.toString().toLowerCase().trim()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9 -]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-');
+  }
+
+  // Fallback seguro caso o ImageHelper externo falhe em carregar por um triz
+  function tratarConversaoImagem(url) {
+    if (typeof window.resolverImagemFirebase === 'function') {
+      return window.resolverImagemFirebase(url);
+    }
+    if (window.ImageHelper && typeof window.ImageHelper.converterGsUrl === 'function') {
+      return window.ImageHelper.converterGsUrl(url);
+    }
+    return url; 
+  }
+
+  function tratarInputImagem(inputElement, previewId) {
+    if (!inputElement) return;
+    let valor = inputElement.value.trim();
+    const preview = document.getElementById(previewId);
+    if (preview) { 
+      preview.src = tratarConversaoImagem(valor); 
+      preview.style.opacity = '1'; 
+    }
+  }
+
+  function handleImageError(img) {
+    img.style.opacity = '0';
+    const fallback = img.parentNode?.querySelector('.fallback-container');
+    if (fallback) fallback.style.display = 'flex';
+  }
+
+  // ============================================================
+  // RENDERIZAÇÃO DE ABAS (Unificada sem Duplicações)
+  // ============================================================
+  function getActiveTab() {
+    return document.querySelector('.tab-btn.active')?.dataset?.tab || 'produtos';
+  }
+
+ function renderCurrentTab() {
+    const t = getActiveTab();
+    const btn = document.getElementById('btnCriarNovo');
+    if (btn) {
+        btn.style.display = 'block';
+        if (t === 'produtos')           btn.innerText = '➕ Novo Produto';
+        else if (t === 'categorias')    btn.innerText = '➕ Nova Categoria';
+        else if (t === 'subcategorias') btn.innerText = '➕ Nova Subcategoria';
+    }
+
+    if (t === 'produtos')           renderProdutos();
+    else if (t === 'categorias')    renderCategorias();
+    else if (t === 'subcategorias') renderSubcategorias();
+}
+  function renderAll() {
+    atualizarEstatisticas();
+    renderCurrentTab();
+  }
+
+
+  // ============================================================
+  // DRAWER
+  // ============================================================
+  function abrirDrawer(titulo, html) {
+    document.getElementById('drawerTitle').textContent = titulo;
+    document.getElementById('drawerContent').innerHTML = html;
+    document.getElementById('drawer').classList.remove('hidden');
+  }
+
+  function fecharDrawer() {
+    document.getElementById('drawer').classList.add('hidden');
+    document.getElementById('drawerContent').innerHTML = '';
+  }
+
+  // ============================================================
+  // ALTERNÂNCIA DINÂMICA: MODO VITRINE x MODO PRODUTO DE VENDA
+  // ============================================================
+  function toggleModoVitrine(prefixo) {
+    const isVitrine = document.getElementById(`${prefixo}Vitrine`)?.checked || false;
+    document.getElementById(`${prefixo}CamposVitrine`)?.classList.toggle('hidden', !isVitrine);
+    document.getElementById(`${prefixo}CamposVenda`)?.classList.toggle('hidden', isVitrine);
+  }
+
+ // ============================================================
+  // TAGS DE VARIAÇÕES com preço, peso e quantidade individual nas medidas.
+  // Quantidade não é aplicada às iniciais, que poderiam exigir estoque por combinação.
+  // ============================================================
+  function adicionarTagInput(containerId, valor = '', preco = '', peso = '', quantidade = '') {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    let textoVal = '';
+    let precoVal = '';
+    let pesoVal = '';
+    let quantidadeVal = '';
+
+    if (typeof valor === 'object' && valor !== null) {
+      textoVal = valor.texto || '';
+      precoVal = valor.preco !== undefined && valor.preco !== '' ? valor.preco : '';
+      pesoVal = valor.peso !== undefined && valor.peso !== '' ? valor.peso : '';
+      quantidadeVal = valor.quantidade !== undefined && valor.quantidade !== '' ? valor.quantidade : '';
+    } else {
+      textoVal = String(valor).trim();
+      precoVal = preco !== '' ? preco : '';
+      pesoVal = peso !== '' ? peso : '';
+      quantidadeVal = quantidade !== '' ? quantidade : '';
+    }
+
+    const permiteQuantidade = !containerId.toLowerCase().includes('iniciais');
+    const wrapper = document.createElement('div');
+    wrapper.className = `tag-item-row ${permiteQuantidade ? 'tag-row-with-quantity' : 'tag-row-no-quantity'} gap-2 mb-2 items-center`;
+    wrapper.innerHTML = `
+      <input type="text" class="input-dark !mb-0 tag-value-input" value="${escapeHtml(textoVal)}" placeholder="Medida (ex: 45cm)" aria-label="Medida ou variação">
+      <input type="number" min="0" step="0.01" class="input-dark !mb-0 tag-price-input" value="${escapeHtml(precoVal)}" placeholder="Preço R$" aria-label="Preço da variação">
+      <input type="number" min="0" step="0.01" class="input-dark !mb-0 tag-weight-input" value="${escapeHtml(pesoVal)}" placeholder="Peso g" aria-label="Peso da variação">
+      ${permiteQuantidade ? `<input type="number" min="0" step="1" class="input-dark !mb-0 tag-quantity-input" value="${escapeHtml(quantidadeVal)}" placeholder="Qtd." title="Quantidade em estoque desta medida" aria-label="Quantidade em estoque desta medida">` : ''}
+      <button type="button" onclick="this.parentNode.remove()"
+              class="shrink-0 bg-zinc-900 border border-zinc-800 text-red-400 px-3 py-2 rounded-lg hover:bg-zinc-800 text-xs font-bold">✕</button>
+    `;
+    container.appendChild(wrapper);
+  }
+
+  // Detecta se a lista de medidas tem preço/peso individuais preenchidos
+  // (diferentes de vazio/zero) e, nesse caso, força o modo 'individual' —
+  // independente do que estiver selecionado no dropdown de política.
+  // Isso evita que um produto fique "travado" em política 'unico' herdada
+  // de um salvamento anterior (ex: quando o produto foi criado sem medidas)
+  // mesmo depois de o admin preencher preços/pesos diferentes por linha.
+  function resolverModoVariacao(lista, modoSelecionado, campo) {
+    const temIndividual = Array.isArray(lista) && lista.some(item =>
+      item && typeof item === 'object' && Number(item[campo]) > 0
+    );
+    if (temIndividual) return 'individual';
+    return modoSelecionado || 'unico';
+  }
+
+  function importarVariacoes(containerId) {
+    const raw = prompt('Cole os valores separados por vírgula:\nEx: 45cm, 50cm, 60cm');
+    if (!raw) return;
+    raw.split(',').map(v => v.trim()).filter(Boolean).forEach(v => adicionarTagInput(containerId, v));
+  }
+
+  function extrairValoresTags(containerId) {
+    const container = document.getElementById(containerId);
+    if (!container) return [];
+    
+    const rows = container.querySelectorAll('.tag-item-row');
+    const lista = [];
+
+    rows.forEach(row => {
+      const texto = row.querySelector('.tag-value-input')?.value.trim() || '';
+      const preco = parseFloat(row.querySelector('.tag-price-input')?.value) || 0;
+      const peso = parseFloat(row.querySelector('.tag-weight-input')?.value) || 0;
+      const quantidadeRaw = row.querySelector('.tag-quantity-input')?.value.trim();
+
+      if (texto) {
+        const item = { texto, preco, peso };
+        if (quantidadeRaw !== undefined && quantidadeRaw !== '') {
+          item.quantidade = Math.max(0, Math.floor(Number(quantidadeRaw) || 0));
+          item.estoqueEsgotado = item.quantidade === 0;
+          item.statusEstoque = item.estoqueEsgotado ? 'Esgotado' : 'Disponível';
+        }
+        lista.push(item);
+      }
+    });
+
+    return lista;
+  }
+
+  function htmlVariacoes(prefixo) {
+    const idDiz = `${prefixo}DizeresContainer`;
+    const idIni = `${prefixo}IniciaisContainer`;
+    const idPrecoModo = `${prefixo}VariacoesPrecoModo`;
+    const idPesoModo = `${prefixo}VariacoesPesoModo`;
+    return `
+      <div class="mb-3 border border-zinc-800 bg-zinc-900/20 p-3 rounded-xl">
+        <div class="flex justify-between items-center mb-2">
+          <label class="text-xs text-[#caa85c] font-bold uppercase tracking-wider">✍️ Variações / Medidas</label>
+          <div class="flex gap-1">
+            <button type="button" onclick="importarVariacoes('${idDiz}')"
+                    class="bg-zinc-800 border border-zinc-700 text-zinc-300 px-2 py-1 rounded text-[10px] hover:bg-zinc-700 font-bold">📋 Importar</button>
+            <button type="button" onclick="adicionarTagInput('${idDiz}')"
+                    class="bg-zinc-900 border border-zinc-800 text-zinc-300 px-2 py-1 rounded text-[10px] hover:bg-zinc-800 font-bold">➕ Add</button>
+          </div>
+        </div>
+        <div id="${idDiz}" class="flex flex-col gap-1 min-h-[4px]"></div>
+      </div>
+      <div class="mb-3 border border-zinc-800 bg-zinc-900/20 p-3 rounded-xl">
+        <div class="flex justify-between items-center mb-2">
+          <label class="text-xs text-[#caa85c] font-bold uppercase tracking-wider">🔤 Variações de Iniciais (Letras)</label>
+          <div class="flex gap-1">
+            <button type="button" onclick="importarVariacoes('${idIni}')"
+                    class="bg-zinc-800 border border-zinc-700 text-zinc-300 px-2 py-1 rounded text-[10px] hover:bg-zinc-700 font-bold">📋 Importar</button>
+            <button type="button" onclick="adicionarTagInput('${idIni}')"
+                    class="bg-zinc-900 border border-zinc-800 text-zinc-300 px-2 py-1 rounded text-[10px] hover:bg-zinc-800 font-bold">➕ Add</button>
+          </div>
+        </div>
+        <div id="${idIni}" class="flex flex-col gap-1 min-h-[4px]"></div>
+      </div>
+      <div class="mb-3 border border-[#caa85c]/40 bg-[#caa85c]/5 p-3 rounded-xl">
+        <p class="text-[10px] text-zinc-400 mb-2">As linhas acima serão usadas pelo catálogo como medidas/tamanhos quando o produto possuir variações.</p>
+        <p class="text-[10px] text-zinc-400 mb-2">Nas medidas, preencha <b>Qtd.</b> para controlar o estoque de cada opção. Deixe todas vazias para usar o estoque total do produto. Para estoque por medida, ative também o estoque limitado abaixo.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="text-[10px] text-zinc-400">Política de preço<select id="${idPrecoModo}" class="input-dark !mb-0 mt-1"><option value="individual">Preço individual</option><option value="unico">Preço único (base)</option></select></label>
+          <label class="text-[10px] text-zinc-400">Política de peso<select id="${idPesoModo}" class="input-dark !mb-0 mt-1"><option value="individual">Peso individual</option><option value="unico">Peso único (base)</option></select></label>
+        </div>
+      </div>
+    `;
+  }
+ // ============================================================
+  // CARREGAR DADOS DO BANCO (COM TEMPO REAL / ON)
+  // ============================================================
+  function carregarTudo() {
+    try {
+      const pathCat = window.getAbellaPath('categories');
+      const pathProd = window.getAbellaPath('products');
+
+      // Escuta mudanças nas categorias em tempo real
+      STATE.db.ref(pathCat).on('value', (snapCat) => {
+        STATE.categorias = snapCat.val() || {};
+        popularFiltros();
+        renderAll();
+      }, (err) => {
+        console.error(err);
+        setStatus('❌ Erro de conexão com o Firebase nas categorias', 'error');
+      });
+
+      // Escuta mudanças nos produtos em tempo real
+      STATE.db.ref(pathProd).on('value', (snapProd) => {
+        const dados = snapProd.val() || {};
+        STATE.produtos = Object.entries(dados).map(([id, p]) => ({ id, ...p }));
+        atualizarEstatisticas();
+        renderCurrentTab();
+        setStatus('✅ Catálogo sincronizado em tempo real', 'ok');
+      }, (err) => {
+        console.error(err);
+        setStatus('❌ Erro de conexão com o Firebase nos produtos', 'error');
+      });
+
+    } catch(err) {
+      setStatus('❌ Erro crítico ao iniciar conexões', 'error');
+    }
+  }
+
+  function atualizarEstatisticas() {
+    document.getElementById('statProdutos').innerText = STATE.produtos.length;
+    document.getElementById('statCategorias').innerText = Object.keys(STATE.categorias).length;
+    let totalSubs = 0;
+    Object.values(STATE.categorias).forEach(cat => totalSubs += Object.keys(cat?.subcategories || {}).length);
+    document.getElementById('statSubs').innerText = totalSubs;
+    document.getElementById('statPausados').innerText = STATE.produtos.filter(p => p.paused).length;
+  }
+
+  function popularFiltros() {
+    const selCat = document.getElementById('filtroCategoria');
+    const selSub = document.getElementById('filtroSubcategoria');
+    if (!selCat || !selSub) return;
+
+    let catOpts = `<option value="">Todas Categorias</option>`;
+    Object.keys(STATE.categorias).forEach(c => catOpts += `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`);
+    selCat.innerHTML = catOpts;
+
+    const allSubs = new Set();
+    Object.values(STATE.categorias).forEach(cat => Object.keys(cat?.subcategories || {}).forEach(s => allSubs.add(s)));
+    let subOpts = `<option value="">Todas Subcategorias</option>`;
+    [...allSubs].forEach(s => subOpts += `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`);
+    selSub.innerHTML = subOpts;
+  }
+
+  // ── Renderizar Produtos ─────────────────────────────────────
+  function renderProdutos() {
+    const container = document.getElementById('tab-produtos');
+    if (!container) return;
+
+    const termos    = (document.getElementById('buscaGlobal').value || '').toLowerCase();
+    const filtroCat = document.getElementById('filtroCategoria').value;
+    const filtroSub = document.getElementById('filtroSubcategoria').value;
+    const soLancamentos = document.getElementById('filtroLancamento')?.value === 'sim';
+
+    const filtrados = STATE.produtos.filter(p => {
+      const texto = [(p.name || ''), (p.sku || ''), (p.category || ''), DataService.getSubcategory(p)].join(' ').toLowerCase();
+      return (!termos || texto.includes(termos))
+          && (!filtroCat || p.category === filtroCat)
+          && (!filtroSub || DataService.getSubcategory(p) === filtroSub)
+          && (!soLancamentos || p.lancamento === true);
+    });
+
+    if (!filtrados.length) {
+      container.innerHTML = `<div class="text-sm text-zinc-500 p-4 text-center">Nenhum produto correspondente.</div>`;
+      return;
+    }
+
+    container.innerHTML = filtrados.map(p => {
+      const isPaused = p.paused;
+      const cardBg   = isPaused ? 'bg-zinc-950 opacity-60 border-red-900/40' : 'bg-zinc-950 border-zinc-900';
+      const statusTag = isPaused
+        ? `<span class="bg-red-950 text-red-400 border border-red-800 text-[10px] px-2 py-0.5 rounded-full font-bold">PAUSADO</span>`
+        : `<span class="bg-green-950 text-green-400 border border-green-800 text-[10px] px-2 py-0.5 rounded-full font-bold">ATIVO</span>`;
+      const vitrineTag = p.vitrine
+        ? `<span class="bg-[#caa85c]/20 text-[#caa85c] border border-[#caa85c]/50 text-[10px] px-2 py-0.5 rounded-full font-bold">✨ VITRINE</span>`
+        : '';
+      const lancamentoTag = p.lancamento
+        ? `<span class="bg-emerald-950 text-emerald-300 border border-emerald-700 text-[10px] px-2 py-0.5 rounded-full font-bold">🚀 LANÇAMENTO</span>`
+        : '';
+      const imgUrl     = tratarConversaoImagem(DataService.getImage(p));
+      const qtdDizeres = DataService.getDizeres(p).length;
+      const qtdIniciais = DataService.getIniciais(p).length;
+
+      return `
+        <div class="border rounded-2xl p-5 mb-1 transition-all hover:border-zinc-800 ${cardBg}">
+          <div class="flex flex-col lg:flex-row gap-5 items-start lg:items-center justify-between">
+            <div class="flex items-center gap-4 w-full lg:w-auto">
+              <div class="w-20 h-20 bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden flex-shrink-0 flex items-center justify-center relative">
+                <div class="fallback-container absolute inset-0 flex items-center justify-center bg-zinc-900 text-[10px] text-zinc-600">Sem Foto</div>
+                ${DataService.getImage(p) ? `<img src="${escapeHtml(imgUrl)}" class="w-full h-full object-cover relative z-10" onerror="handleImageError(this)"/>` : ''}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-1 flex-wrap">
+                  ${statusTag}
+                  ${vitrineTag}
+                  ${lancamentoTag}
+                  <span class="text-xs font-mono text-zinc-400 bg-zinc-900 px-2 py-0.5 rounded border border-zinc-800">${escapeHtml(p.sku || 'SEM SKU')}</span>
+                </div>
+                <h3 class="font-bold text-base text-white truncate">${escapeHtml(p.name || 'Sem nome')}</h3>
+                <p class="text-xs text-zinc-500 line-clamp-1 mt-0.5">${escapeHtml(DataService.getDesc(p) || 'Sem descrição cadastrada.')}</p>
+                <div class="flex gap-2 mt-2 flex-wrap">
+                  <span class="text-[10px] bg-zinc-900 text-zinc-400 px-2 py-0.5 rounded border border-zinc-800">✍️ Dizeres: ${qtdDizeres}</span>
+                  <span class="text-[10px] bg-zinc-900 text-zinc-400 px-2 py-0.5 rounded border border-zinc-800">🔤 Iniciais: ${qtdIniciais}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 w-full lg:flex-1 max-w-3xl bg-zinc-900/40 p-3 rounded-xl border border-zinc-900">
+              <div>
+                <span class="text-[10px] text-zinc-500 block uppercase font-bold tracking-wider">Preço</span>
+                <span class="text-sm font-semibold text-[#caa85c]">R$ ${DataService.getPrice(p).toFixed(2)}</span>
+              </div>
+              <div>
+                <span class="text-[10px] text-zinc-500 block uppercase font-bold tracking-wider">Peso</span>
+                <span class="text-sm font-semibold text-zinc-300">${DataService.getWeight(p)}g</span>
+              </div>
+              <div>
+                <span class="text-[10px] text-zinc-500 block uppercase font-bold tracking-wider">Categoria</span>
+                <span class="text-xs font-semibold text-zinc-400 truncate block">${escapeHtml(p.category || '—')}</span>
+              </div>
+              <div>
+                <span class="text-[10px] text-zinc-500 block uppercase font-bold tracking-wider">Subcategoria</span>
+                <span class="text-xs font-semibold text-zinc-400 truncate block">${escapeHtml(DataService.getSubcategory(p) || '—')}</span>
+              </div>
+            </div>
+
+            <div class="flex gap-2 w-full lg:w-auto justify-end border-t border-zinc-900 lg:border-none pt-3 lg:pt-0">
+              <button onclick="editarProduto('${escapeAttr(p.id)}')"   class="bg-zinc-900 border border-zinc-800 p-2.5 rounded-xl hover:bg-zinc-800 text-zinc-300 transition-colors text-sm">✏️ Editar</button>
+              <button onclick="duplicarProduto('${escapeAttr(p.id)}')" class="bg-zinc-900 border border-zinc-800 p-2.5 rounded-xl hover:bg-zinc-800 text-zinc-300 transition-colors text-sm">📄</button>
+              ${p.vitrine ? '' : `<button onclick="alternarLancamento('${escapeAttr(p.id)}')" title="${p.lancamento ? 'Remover dos lançamentos' : 'Marcar como lançamento'}" class="${p.lancamento ? 'bg-emerald-950 border-emerald-700 text-emerald-300' : 'bg-zinc-900 border-zinc-800 text-zinc-300'} border p-2.5 rounded-xl hover:bg-zinc-800 transition-colors text-sm">🚀</button>`}
+              <button onclick="pausarProduto('${escapeAttr(p.id)}')"   class="bg-zinc-900 border border-zinc-800 p-2.5 rounded-xl hover:bg-zinc-800 text-zinc-300 transition-colors text-sm">${isPaused ? '▶️' : '⏸️'}</button>
+              <button onclick="deletarProduto('${escapeAttr(p.id)}')"  class="bg-zinc-900 border border-zinc-800 p-2.5 rounded-xl hover:border-red-950 text-red-400 transition-colors text-sm">🗑️</button>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // ── Renderizar Categorias ────────────────────────────────────
+  function renderCategorias() {
+    const el = document.getElementById('tab-categorias');
+    if (!el) return;
+    const entries = Object.entries(STATE.categorias);
+    if (!entries.length) {
+      el.innerHTML = `<div class="text-sm text-zinc-500 p-4 text-center">Nenhuma categoria cadastrada.</div>`;
+      return;
+    }
+    el.innerHTML = entries.map(([slug, cat]) => {
+      const catImg = cat.imagem || cat.image || '';
+      const isPaused = !!cat.paused;
+      const cardBorder = isPaused ? 'border-red-900/40 opacity-60' : 'border-zinc-900';
+      const statusTag = isPaused
+        ? `<span class="bg-red-950 text-red-400 border border-red-800 text-[10px] px-2 py-0.5 rounded-full font-bold">PAUSADA</span>`
+        : `<span class="bg-green-950 text-green-400 border border-green-800 text-[10px] px-2 py-0.5 rounded-full font-bold">ATIVA</span>`;
+      return `
+        <div class="bg-zinc-950 border ${cardBorder} rounded-xl p-4 hover:border-zinc-800 transition-all">
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 bg-zinc-900 border border-zinc-800 rounded-lg overflow-hidden relative flex items-center justify-center shrink-0">
+                <div class="fallback-container absolute inset-0 flex items-center justify-center bg-zinc-900 text-[10px] text-zinc-600">📁</div>
+                ${catImg ? `<img src="${escapeHtml(tratarConversaoImagem(catImg))}" class="w-full h-full object-cover relative z-10" onerror="handleImageError(this)"/>` : ''}
+              </div>
+              <div>
+                <div class="flex items-center gap-2 mb-1 flex-wrap">
+                  ${statusTag}
+                </div>
+                <div class="font-bold text-white">${escapeHtml(cat?.name || slug)}</div>
+                <div class="text-xs text-zinc-500">Slug: <span class="font-mono text-zinc-400">${escapeHtml(slug)}</span></div>
+                <div class="text-[10px] text-zinc-600 mt-0.5">${Object.keys(cat?.subcategories || {}).length} subcategoria(s)</div>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="editarCategoria('${escapeAttr(slug)}')"  class="bg-zinc-900 border border-zinc-800 p-2 rounded-lg hover:bg-zinc-800 text-sm">✏️ Editar</button>
+              <button onclick="pausarCategoria('${escapeAttr(slug)}')" class="bg-zinc-900 border border-zinc-800 p-2 rounded-lg hover:bg-zinc-800 text-sm">${isPaused ? '▶️' : '⏸️'}</button>
+              <button onclick="deletarCategoria('${escapeAttr(slug)}')" class="bg-zinc-900 border border-zinc-800 p-2 rounded-lg text-red-400 hover:border-red-950 text-sm">🗑️</button>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // ── Renderizar Subcategorias ─────────────────────────────────
+  function renderSubcategorias() {
+    const el = document.getElementById('tab-subcategorias');
+    if (!el) return;
+    let html = '';
+    Object.entries(STATE.categorias).forEach(([catSlug, cat]) => {
+      Object.entries(cat?.subcategories || {}).forEach(([subSlug, subObj]) => {
+        const imgGrid = subObj.grid || subObj.gridImage || subObj.imagem || '';
+        const isPaused = !!subObj.paused;
+        const cardBorder = isPaused ? 'border-red-900/40 opacity-60' : 'border-zinc-900';
+        const statusTag = isPaused
+          ? `<span class="bg-red-950 text-red-400 border border-red-800 text-[10px] px-2 py-0.5 rounded-full font-bold">PAUSADA</span>`
+          : `<span class="bg-green-950 text-green-400 border border-green-800 text-[10px] px-2 py-0.5 rounded-full font-bold">ATIVA</span>`;
+        html += `
+          <div class="bg-zinc-950 border ${cardBorder} rounded-xl p-4 hover:border-zinc-800 transition-all">
+            <div class="flex items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-zinc-900 border border-zinc-800 rounded-lg overflow-hidden relative flex items-center justify-center shrink-0">
+                  <div class="fallback-container absolute inset-0 flex items-center justify-center bg-zinc-900 text-[10px] text-zinc-600">🌿</div>
+                  ${imgGrid ? `<img src="${escapeHtml(tratarConversaoImagem(imgGrid))}" class="w-full h-full object-cover relative z-10" onerror="handleImageError(this)"/>` : ''}
+                </div>
+                <div>
+                  <div class="flex items-center gap-2 mb-1 flex-wrap">
+                    ${statusTag}
+                  </div>
+                  <div class="font-bold text-white">${escapeHtml(subObj?.name || subObj?.title || subSlug)}</div>
+                  <div class="text-xs text-zinc-500">Pai: <span class="text-zinc-300 font-bold">${escapeHtml(catSlug)}</span> | Slug: <span class="font-mono">${escapeHtml(subSlug)}</span></div>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="editarSubcategoria('${escapeAttr(catSlug)}', '${escapeAttr(subSlug)}')"  class="bg-zinc-900 border border-zinc-800 p-2 rounded-lg hover:bg-zinc-800 text-sm">✏️ Editar</button>
+                <button onclick="pausarSubcategoria('${escapeAttr(catSlug)}', '${escapeAttr(subSlug)}')" class="bg-zinc-900 border border-zinc-800 p-2 rounded-lg hover:bg-zinc-800 text-sm">${isPaused ? '▶️' : '⏸️'}</button>
+                <button onclick="deletarSubcategoria('${escapeAttr(catSlug)}', '${escapeAttr(subSlug)}')" class="bg-zinc-900 border border-zinc-800 p-2 rounded-lg text-red-400 hover:border-red-950 text-sm">🗑️</button>
+              </div>
+            </div>
+          </div>`;
+      });
+    });
+    el.innerHTML = html || `<div class="text-sm text-zinc-500 p-4 text-center">Nenhuma subcategoria cadastrada.</div>`;
+  }
+
+  // ============================================================
+  // CRIAÇÃO DE NOVOS ELEMENTOS
+  // ============================================================
+  function abrirCriacaoPorAba() {
+    const tab = getActiveTab();
+    if (tab === 'produtos')       criarProdutoForm();
+    else if (tab === 'categorias')    criarCategoriaForm();
+    else if (tab === 'subcategorias') criarSubcategoriaForm();
+  }
+
+  function criarProdutoForm() {
+    let catsHtml = '<option value="">Selecione uma categoria...</option>';
+    Object.keys(STATE.categorias).forEach(cat => catsHtml += `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`);
+    const skuSugerido = 'AB-' + Date.now().toString().substring(8);
+
+    abrirDrawer('➕ Cadastrar Novo Produto', `
+      <label class="text-xs text-zinc-400 block mb-1">Nome do Item</label>
+      <input id="newNome" class="input-dark" placeholder="Ex: Gargantilha Elos Longos">
+
+      <label class="text-xs text-zinc-400 block mb-1">SKU do Produto</label>
+      <input id="newSku" class="input-dark" value="${skuSugerido}">
+
+      <div class="flex items-center gap-3 p-3 bg-[#caa85c]/10 border border-[#caa85c]/30 rounded-xl mb-3">
+        <input type="checkbox" id="newVitrine" onchange="toggleModoVitrine('new')" class="w-4 h-4 accent-[#caa85c]">
+        <label for="newVitrine" class="text-xs text-zinc-300 cursor-pointer">
+          <span class="font-bold text-[#caa85c]">✨ Produto Vitrine</span> — a imagem é uma foto ambientada (modelo usando a peça). Aparece em destaque no topo do grid dessa subcategoria e não entra na grade de compra.
+        </label>
+      </div>
+
+      <div id="newCamposVitrine" class="hidden mb-3 p-3 bg-zinc-900 border border-[#caa85c]/30 rounded-xl">
+        <label class="text-xs text-zinc-400 block mb-1 font-bold text-[#caa85c]">Legenda da Vitrine</label>
+        <p class="text-[10px] text-zinc-500 mb-2">Texto que aparece sobreposto à foto no card grande. Ex: "Conjunto de brincos pequenos — veja como fica na orelha".</p>
+        <textarea id="newLegendaVitrine" class="input-dark h-20" placeholder="Ex: Conjunto de brincos pequenos, veja como fica na orelha..."></textarea>
+      </div>
+
+      <div id="newCamposVenda">
+      <div class="flex items-center gap-3 p-3 bg-emerald-950/30 border border-emerald-800/50 rounded-xl mb-3">
+        <input type="checkbox" id="newLancamento" class="w-4 h-4 accent-emerald-500">
+        <label for="newLancamento" class="text-xs text-zinc-300 cursor-pointer">
+          <span class="font-bold text-emerald-400">🚀 Lançamento</span> — aparece na página de Lançamentos e ganha o selo "Lançamento" nas páginas de categorias e subcategorias.
+        </label>
+      </div>
+
+        <label class="text-xs text-zinc-400 block mb-1">Descrição Comercial</label>
+        <textarea id="newDescricao" class="input-dark h-20" placeholder="Ex: Banho de 10 milésimos de Ouro 18k..."></textarea>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs text-zinc-400 block mb-1">Preço de Venda (R$)</label>
+            <input id="newPreco" type="number" step="0.01" class="input-dark" value="0.00">
+          </div>
+          <div>
+            <label class="text-xs text-zinc-400 block mb-1">Peso (Gramas)</label>
+            <input id="newPeso" type="number" step="0.01" class="input-dark" value="0.00">
+          </div>
+        </div>
+
+        ${htmlVariacoes('new')}
+      </div>
+
+      <label class="text-xs text-zinc-400 block mb-1">Categoria Principal</label>
+      <select id="newCategoria" class="input-dark" onchange="carregarSubcategoriasProdutoCriacao()">${catsHtml}</select>
+
+      <label class="text-xs text-zinc-400 block mb-1">Subcategoria Vinculada</label>
+      <select id="newSubcategoria" class="input-dark">
+        <option value="">Selecione a categoria primeiro</option>
+      </select>
+
+      <div class="my-4 p-4 bg-amber-950/20 border border-amber-700/50 rounded-xl">
+        <div class="flex items-center gap-2 mb-3"><span class="text-lg">📦</span><div><p class="text-sm font-bold text-amber-200">Estoque limitado / Saldão</p><p class="text-[10px] text-zinc-400">Use para peças com quantidade limitada.</p></div></div>
+        <label class="flex items-center gap-3 p-3 bg-zinc-900/70 border border-zinc-800 rounded-lg mb-2 cursor-pointer"><input type="checkbox" id="newEstoqueControlado" class="w-4 h-4 accent-amber-500" onchange="document.getElementById('newEstoqueCampos').classList.toggle('hidden', !this.checked)"><span class="text-xs text-zinc-200 font-semibold">Ativar estoque limitado</span></label>
+        <div id="newEstoqueCampos" class="hidden space-y-2">
+          <label class="text-xs text-zinc-400 block mb-1">Quantidade disponível</label><input id="newEstoqueQuantidade" type="number" min="0" step="1" class="input-dark" value="0">
+          <label class="flex items-center gap-3 p-2 bg-zinc-900/70 rounded-lg cursor-pointer"><input type="checkbox" id="newMostrarEstoqueGrid" class="w-4 h-4 accent-amber-500" checked><span class="text-xs text-zinc-300">Exibir contador de estoque no grid de produtos</span></label>
+          <label class="flex items-center gap-3 p-2 bg-zinc-900/70 rounded-lg cursor-pointer"><input type="checkbox" id="newVenderSemEstoque" class="w-4 h-4 accent-amber-500"><span class="text-xs text-zinc-300">Permitir venda mesmo sem estoque</span></label>
+        </div>
+      </div>
+
+      <label class="text-xs text-zinc-400 block mb-1">Link de Imagem (URL ou gs://)</label>
+      <div class="w-full h-40 bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden relative mb-2 flex items-center justify-center">
+        <div class="absolute text-xs text-zinc-600">Preview da Foto</div>
+        <img id="previewProdutoNovo" src="" class="w-full h-full object-cover relative z-10" onerror="this.style.opacity='0'">
+      </div>
+      <input id="newImagem" class="input-dark" placeholder="Cole a URL ou link gs://" oninput="tratarInputImagem(this, 'previewProdutoNovo')">
+
+      <button onclick="salvarNovoProduto()"
+              class="bg-[#caa85c] text-black px-4 py-3 rounded-xl w-full font-bold mt-4 hover:bg-opacity-90 transition-all">
+        ➕ Inserir Novo Item no Catálogo
+      </button>
+    `);
+  }
+
+  function carregarSubcategoriasProdutoCriacao() {
+    const cat = document.getElementById('newCategoria')?.value;
+    const select = document.getElementById('newSubcategoria');
+    if (!select) return;
+    select.innerHTML = '<option value="">Nenhuma</option>';
+    if (!cat) return;
+    Object.entries(STATE.categorias[cat]?.subcategories || {}).forEach(([slug, sub]) => {
+      select.innerHTML += `<option value="${escapeHtml(slug)}">${escapeHtml(sub.name || slug)}</option>`;
+    });
+  }
+
+ async function salvarNovoProduto() {
+    try {
+      const nome = document.getElementById('newNome').value.trim();
+      const sku  = document.getElementById('newSku').value.trim();
+      const cat  = document.getElementById('newCategoria').value;
+      if (!nome || !sku || !cat) { alert('Preencha Nome, SKU e selecione a Categoria!'); return; }
+
+      const img    = document.getElementById('newImagem').value.trim();
+      const preco  = parseFloat(document.getElementById('newPreco').value) || 0;
+      const peso   = parseFloat(document.getElementById('newPeso').value)  || 0;
+      const subcat = document.getElementById('newSubcategoria').value;
+      const listaDizeres  = extrairValoresTags('newDizeresContainer');
+      const listaIniciais = extrairValoresTags('newIniciaisContainer');
+      const medidas = listaDizeres;
+      const variacoesPrecoModo = resolverModoVariacao(medidas, document.getElementById('newVariacoesPrecoModo')?.value, 'preco');
+      const variacoesPesoModo = resolverModoVariacao(medidas, document.getElementById('newVariacoesPesoModo')?.value, 'peso');
+      const vitrine = document.getElementById('newVitrine')?.checked || false;
+      const legendaVitrine = document.getElementById('newLegendaVitrine')?.value.trim() || '';
+      const lancamento = !vitrine && (document.getElementById('newLancamento')?.checked === true);
+      const estoqueControlado = document.getElementById('newEstoqueControlado')?.checked === true;
+      const temEstoquePorVariacao = medidas.some(item => Object.prototype.hasOwnProperty.call(item, 'quantidade'));
+      if (temEstoquePorVariacao && !estoqueControlado) {
+        alert('Para usar quantidade por medida, ative "Estoque limitado / Saldão".');
+        return;
+      }
+      if (temEstoquePorVariacao && medidas.some(item => !Object.prototype.hasOwnProperty.call(item, 'quantidade'))) {
+        alert('Preencha a quantidade de todas as medidas (use 0 para uma medida sem estoque) ou deixe todas vazias para usar o estoque total do produto.');
+        return;
+      }
+      const variacoesEstoqueModo = temEstoquePorVariacao ? 'individual' : 'unico';
+      const estoqueQuantidade = Math.max(0, parseInt(document.getElementById('newEstoqueQuantidade')?.value, 10) || 0);
+      const mostrarEstoqueGrid = document.getElementById('newMostrarEstoqueGrid')?.checked !== false;
+      const venderSemEstoque = document.getElementById('newVenderSemEstoque')?.checked === true;
+
+      await STATE.db.ref(window.getAbellaPath('products')).push({
+        name: nome, title: nome, sku, category: cat,
+        subcategory: subcat, subCategory: subcat,
+        price: preco, preco: preco,
+        weight: peso, peso: peso,
+        image: img, imagem: img,
+        description: document.getElementById('newDescricao').value,
+        descricao:   document.getElementById('newDescricao').value,
+        dizeres:  listaDizeres,  sayings:  listaDizeres,
+        iniciais: listaIniciais, initials: listaIniciais,
+        medidas,
+        variacoesPrecoModo, variacoesPesoModo, variacoesEstoqueModo,
+        vitrine, legendaVitrine,
+        estoqueControlado, estoqueLimitadoAtivo: estoqueControlado, controleEstoque: estoqueControlado,
+        estoqueQuantidade: estoqueControlado ? estoqueQuantidade : null,
+        estoque: estoqueControlado ? estoqueQuantidade : null,
+        mostrarEstoqueGrid: estoqueControlado ? mostrarEstoqueGrid : false,
+        venderSemEstoque: estoqueControlado ? venderSemEstoque : false,
+        lancamento, lancamentoEm: lancamento ? Date.now() : null,
+        paused: false, createdAt: Date.now(), updatedAt: Date.now()
+      });
+      fecharDrawer();
+      await carregarTudo();
+    } catch(e) { setStatus('❌ Erro ao criar novo produto', 'error'); }
+  }
+
+  function criarCategoriaForm() {
+    abrirDrawer('➕ Nova Categoria', `
+      <label class="text-xs text-zinc-400 block mb-1">Nome da Categoria</label>
+      <input id="newCatNome" class="input-dark" placeholder="Ex: Anéis">
+
+      <label class="text-xs text-zinc-400 block mb-1">Slug (vazio para gerar automático)</label>
+      <input id="newCatSlug" class="input-dark" placeholder="Ex: aneis">
+
+      <label class="text-xs text-zinc-400 block mb-1">Descrição (opcional)</label>
+      <textarea id="newCatDesc" class="input-dark h-20" placeholder="Descrição..."></textarea>
+
+      <label class="text-xs text-zinc-400 block mb-1">Imagem da Categoria (URL ou gs://)</label>
+      <div class="w-full h-32 bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden relative mb-2 flex items-center justify-center">
+        <div class="absolute text-xs text-zinc-600">Preview</div>
+        <img id="previewCatNova" src="" class="w-full h-full object-cover relative z-10" onerror="this.style.opacity='0'">
+      </div>
+      <input id="newCatImagem" class="input-dark" placeholder="Cole a URL ou link gs://" oninput="tratarInputImagem(this, 'previewCatNova')">
+
+      <button onclick="salvarNovaCategoria()"
+              class="bg-[#caa85c] text-black px-4 py-3 rounded-xl w-full font-bold mt-4 hover:bg-opacity-90 transition-all">
+        ➕ Criar Categoria
+      </button>
+    `);
+  }
+
+  async function salvarNovaCategoria() {
+    try {
+      const nome = document.getElementById('newCatNome').value.trim();
+      if (!nome) { alert('Informe o nome da categoria.'); return; }
+
+      const slugDigitado = document.getElementById('newCatSlug').value.trim();
+      const slug = slugDigitado || gerarSlug(nome);
+      const img  = document.getElementById('newCatImagem').value.trim();
+
+      await STATE.db.ref(window.getAbellaPath(`categories/${slug}`)).set({
+        name: nome,
+        description: document.getElementById('newCatDesc').value,
+        imagem: img, image: img,
+        paused: false,
+        createdAt: Date.now(), updatedAt: Date.now()
+      });
+      fecharDrawer();
+      await carregarTudo();
+    } catch(e) { setStatus('❌ Erro ao criar categoria', 'error'); }
+  }
+
+  function criarSubcategoriaForm() {
+    let catsHtml = '<option value="">Selecione uma categoria pai...</option>';
+    Object.entries(STATE.categorias).forEach(([slug, cat]) => {
+      catsHtml += `<option value="${escapeHtml(slug)}">${escapeHtml(cat.name || slug)}</option>`;
+    });
+
+    abrirDrawer('➕ Nova Subcategoria', `
+      <label class="text-xs text-zinc-400 block mb-1">Categoria Pai</label>
+      <select id="newSubCatPai" class="input-dark">${catsHtml}</select>
+
+      <label class="text-xs text-zinc-400 block mb-1">Nome da Subcategoria</label>
+      <input id="newSubNome" class="input-dark" placeholder="Ex: Letra Tranversal com Cristal">
+
+      <label class="text-xs text-zinc-400 block mb-1">Slug (vazio para gerar automático)</label>
+      <input id="newSubSlug" class="input-dark" placeholder="Ex: letra-tranversal-com-cristal">
+
+      <label class="text-xs text-zinc-400 block mb-1">Descrição (opcional)</label>
+      <textarea id="newSubDesc" class="input-dark h-20" placeholder="Descrição..."></textarea>
+
+      <div class="mb-3 p-3 bg-zinc-900 border border-zinc-800 rounded-xl">
+        <label class="text-xs text-zinc-400 block mb-1 font-bold text-[#caa85c]">Imagem do Grid (Listagem)</label>
+        <div class="w-full h-24 bg-black border border-zinc-800 rounded mb-2 overflow-hidden flex items-center justify-center relative">
+          <div class="absolute text-[10px] text-zinc-600">Sem Imagem</div>
+          <img id="previewSubGrid" src="" class="w-full h-full object-cover relative z-10" onerror="this.style.opacity='0'">
+        </div>
+        <input id="newSubGrid" class="input-dark" placeholder="URL ou gs://" oninput="tratarInputImagem(this, 'previewSubGrid')">
+      </div>
+
+      <div class="mb-3 p-3 bg-zinc-900 border border-zinc-800 rounded-xl">
+        <label class="text-xs text-zinc-400 block mb-1 font-bold text-[#caa85c]">Imagem Hero (Capa Superior)</label>
+        <div class="w-full h-24 bg-black border border-zinc-800 rounded mb-2 overflow-hidden flex items-center justify-center relative">
+          <div class="absolute text-[10px] text-zinc-600">Sem Imagem</div>
+          <img id="previewSubHero" src="" class="w-full h-full object-cover relative z-10" onerror="this.style.opacity='0'">
+        </div>
+        <input id="newSubHero" class="input-dark" placeholder="URL ou gs://" oninput="tratarInputImagem(this, 'previewSubHero')">
+      </div>
+
+      <button onclick="salvarNovaSubcategoria()"
+              class="bg-[#caa85c] text-black px-4 py-3 rounded-xl w-full font-bold mt-2 hover:bg-opacity-90">
+        ➕ Criar Subcategoria
+      </button>
+    `);
+  }
+
+  async function salvarNovaSubcategoria() {
+    try {
+      const catPai = document.getElementById('newSubCatPai').value;
+      const nome   = document.getElementById('newSubNome').value.trim();
+      if (!catPai) { alert('Selecione a categoria pai.'); return; }
+      if (!nome)   { alert('Informe o nome da subcategoria.'); return; }
+
+      const slugDig = document.getElementById('newSubSlug').value.trim();
+      const slug    = slugDig || gerarSlug(nome);
+      const grid    = document.getElementById('newSubGrid').value.trim();
+      const hero    = document.getElementById('newSubHero').value.trim();
+
+      await STATE.db.ref(window.getAbellaPath(`categories/${catPai}/subcategories/${slug}`)).set({
+        name: nome,
+        description: document.getElementById('newSubDesc').value,
+        imagem: grid, grid, gridImage: grid,
+        hero, heroImage: hero,
+        paused: false,
+        createdAt: Date.now(), updatedAt: Date.now()
+      });
+      fecharDrawer();
+      await carregarTudo();
+    } catch(e) { setStatus('❌ Erro ao criar subcategoria', 'error'); }
+  }
+
+  // ============================================================
+  // EDIÇÃO DE ELEMENTOS EXISTENTES
+  // ============================================================
+  function editarProduto(id) {
+    const p = STATE.produtos.find(prod => prod.id === id);
+    if (!p) return;
+
+    let catsHtml = '';
+    Object.keys(STATE.categorias).forEach(cat =>
+      catsHtml += `<option value="${escapeHtml(cat)}" ${p.category === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`
+    );
+
+    abrirDrawer('✏️ Editar Produto', `
+      <label class="text-xs text-zinc-400 block mb-1">Nome do Item</label>
+      <input id="editNome" class="input-dark" value="${escapeHtml(p.name || '')}">
+
+      <label class="text-xs text-zinc-400 block mb-1">SKU do Produto</label>
+      <input id="editSku" class="input-dark" value="${escapeHtml(p.sku || '')}">
+
+      <div class="flex items-center gap-3 p-3 bg-[#caa85c]/10 border border-[#caa85c]/30 rounded-xl mb-3">
+        <input type="checkbox" id="editVitrine" ${p.vitrine ? 'checked' : ''} onchange="toggleModoVitrine('edit')" class="w-4 h-4 accent-[#caa85c]">
+        <label for="editVitrine" class="text-xs text-zinc-300 cursor-pointer">
+          <span class="font-bold text-[#caa85c]">✨ Produto Vitrine</span> — a imagem é uma foto ambientada (modelo usando a peça). Aparece em destaque no topo do grid dessa subcategoria e não entra na grade de compra.
+        </label>
+      </div>
+
+      <div id="editCamposVitrine" class="${p.vitrine ? '' : 'hidden'} mb-3 p-3 bg-zinc-900 border border-[#caa85c]/30 rounded-xl">
+        <label class="text-xs text-zinc-400 block mb-1 font-bold text-[#caa85c]">Legenda da Vitrine</label>
+        <p class="text-[10px] text-zinc-500 mb-2">Texto que aparece sobreposto à foto no card grande. Ex: "Conjunto de brincos pequenos — veja como fica na orelha".</p>
+        <textarea id="editLegendaVitrine" class="input-dark h-20">${escapeHtml(p.legendaVitrine || '')}</textarea>
+      </div>
+
+      <div id="editCamposVenda" class="${p.vitrine ? 'hidden' : ''}">
+      <div class="flex items-center gap-3 p-3 bg-emerald-950/30 border border-emerald-800/50 rounded-xl mb-3">
+        <input type="checkbox" id="editLancamento" ${p.lancamento ? 'checked' : ''} class="w-4 h-4 accent-emerald-500">
+        <label for="editLancamento" class="text-xs text-zinc-300 cursor-pointer">
+          <span class="font-bold text-emerald-400">🚀 Lançamento</span> — aparece na página de Lançamentos e ganha o selo "Lançamento" nas páginas de categorias e subcategorias.
+        </label>
+      </div>
+
+        <label class="text-xs text-zinc-400 block mb-1">Descrição Comercial</label>
+        <textarea id="editDescricao" class="input-dark h-20">${escapeHtml(DataService.getDesc(p))}</textarea>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs text-zinc-400 block mb-1">Preço (R$)</label>
+            <input id="editPreco" type="number" step="0.01" class="input-dark" value="${DataService.getPrice(p)}">
+          </div>
+          <div>
+            <label class="text-xs text-zinc-400 block mb-1">Peso (Gramas)</label>
+            <input id="editPeso" type="number" step="0.01" class="input-dark" value="${DataService.getWeight(p)}">
+          </div>
+        </div>
+
+        ${htmlVariacoes('edit')}
+      </div>
+
+      <label class="text-xs text-zinc-400 block mb-1">Categoria Principal</label>
+      <select id="editCategoria" class="input-dark" onchange="carregarSubcategoriasProduto()">${catsHtml}</select>
+
+      <label class="text-xs text-zinc-400 block mb-1">Subcategoria Vinculada</label>
+      <select id="editSubcategoria" class="input-dark"></select>
+
+      <div class="my-4 p-4 bg-amber-950/20 border border-amber-700/50 rounded-xl">
+        <div class="flex items-center gap-2 mb-3"><span class="text-lg">📦</span><div><p class="text-sm font-bold text-amber-200">Estoque limitado / Saldão</p><p class="text-[10px] text-zinc-400">Atualize o saldo e o comportamento de venda.</p></div></div>
+        <label class="flex items-center gap-3 p-3 bg-zinc-900/70 border border-zinc-800 rounded-lg mb-2 cursor-pointer"><input type="checkbox" id="editEstoqueControlado" class="w-4 h-4 accent-amber-500" ${p.estoqueControlado === true || p.estoqueLimitadoAtivo === true || p.controleEstoque === true ? 'checked' : ''} onchange="document.getElementById('editEstoqueCampos').classList.toggle('hidden', !this.checked)"><span class="text-xs text-zinc-200 font-semibold">Ativar estoque limitado</span></label>
+        <div id="editEstoqueCampos" class="${p.estoqueControlado === true || p.estoqueLimitadoAtivo === true || p.controleEstoque === true ? '' : 'hidden'} space-y-2">
+          <label class="text-xs text-zinc-400 block mb-1">Quantidade disponível</label><input id="editEstoqueQuantidade" type="number" min="0" step="1" class="input-dark" value="${Number(p.estoqueQuantidade ?? p.estoque ?? 0)}">
+          <label class="flex items-center gap-3 p-2 bg-zinc-900/70 rounded-lg cursor-pointer"><input type="checkbox" id="editMostrarEstoqueGrid" class="w-4 h-4 accent-amber-500" ${p.mostrarEstoqueGrid !== false ? 'checked' : ''}><span class="text-xs text-zinc-300">Exibir contador de estoque no grid de produtos</span></label>
+          <label class="flex items-center gap-3 p-2 bg-zinc-900/70 rounded-lg cursor-pointer"><input type="checkbox" id="editVenderSemEstoque" class="w-4 h-4 accent-amber-500" ${p.venderSemEstoque === true ? 'checked' : ''}><span class="text-xs text-zinc-300">Permitir venda mesmo sem estoque</span></label>
+        </div>
+      </div>
+
+      <label class="text-xs text-zinc-400 block mb-1">Link de Imagem</label>
+      <div class="w-full h-40 bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden relative mb-2 flex items-center justify-center">
+        <div class="absolute text-xs text-zinc-600">Preview Indisponível</div>
+        <img id="previewProduto" src="${escapeHtml(tratarConversaoImagem(DataService.getImage(p)))}" class="w-full h-full object-cover relative z-10" onerror="this.style.opacity='0'">
+      </div>
+      <input id="editImagem" class="input-dark" value="${escapeHtml(DataService.getImage(p))}" oninput="tratarInputImagem(this, 'previewProduto')">
+
+      <label class="text-xs text-zinc-400 block mb-1">Status</label>
+      <div class="flex items-center gap-3 p-3 bg-zinc-900/50 border border-zinc-800 rounded-xl mb-3">
+        <input type="checkbox" id="editPaused" ${p.paused ? 'checked' : ''} class="w-4 h-4 accent-red-500">
+        <label for="editPaused" class="text-xs text-zinc-400 cursor-pointer">Produto pausado (não aparece na loja)</label>
+      </div>
+
+      <button onclick="salvarProduto('${escapeAttr(id)}')"
+              class="bg-[#caa85c] text-black px-4 py-3 rounded-xl w-full font-bold mt-2 hover:bg-opacity-90 transition-all">
+        💾 Salvar Alterações em Espelho
+      </button>
+    `);
+
+    carregarSubcategoriasProduto(p.category, DataService.getSubcategory(p));
+    const medidasExistentes = Array.isArray(p.medidas) && p.medidas.length ? p.medidas : DataService.getDizeres(p);
+    medidasExistentes.forEach(val => adicionarTagInput('editDizeresContainer', val));
+    DataService.getIniciais(p).forEach(val => adicionarTagInput('editIniciaisContainer', val));
+    const precoModo = document.getElementById('editVariacoesPrecoModo');
+    const pesoModo = document.getElementById('editVariacoesPesoModo');
+    if (precoModo) precoModo.value = p.variacoesPrecoModo || p.politicaPrecoVariacao || (medidasExistentes.length ? 'individual' : 'unico');
+    if (pesoModo) pesoModo.value = p.variacoesPesoModo || p.politicaPesoVariacao || (medidasExistentes.length ? 'individual' : 'unico');
+  }
+
+  function carregarSubcategoriasProduto(catSel, subSel = '') {
+    const cat    = catSel || document.getElementById('editCategoria')?.value;
+    const select = document.getElementById('editSubcategoria');
+    if (!select) return;
+    select.innerHTML = '<option value="">Nenhuma</option>';
+    Object.entries(STATE.categorias[cat]?.subcategories || {}).forEach(([slug, sub]) => {
+      select.innerHTML += `<option value="${escapeHtml(slug)}" ${slug === subSel ? 'selected' : ''}>${escapeHtml(sub.name || slug)}</option>`;
+    });
+  }
+
+  async function salvarProduto(id) {
+    try {
+      const nomeVal = document.getElementById('editNome').value;
+      const img    = document.getElementById('editImagem').value.trim();
+      const preco  = parseFloat(document.getElementById('editPreco').value) || 0;
+      const peso   = parseFloat(document.getElementById('editPeso').value)  || 0;
+      const subcat = document.getElementById('editSubcategoria').value;
+      const listaDizeres  = extrairValoresTags('editDizeresContainer');
+      const listaIniciais = extrairValoresTags('editIniciaisContainer');
+      const medidas = listaDizeres;
+      const variacoesPrecoModo = resolverModoVariacao(medidas, document.getElementById('editVariacoesPrecoModo')?.value, 'preco');
+      const variacoesPesoModo = resolverModoVariacao(medidas, document.getElementById('editVariacoesPesoModo')?.value, 'peso');
+      const paused = document.getElementById('editPaused')?.checked || false;
+      const vitrine = document.getElementById('editVitrine')?.checked || false;
+      const legendaVitrine = document.getElementById('editLegendaVitrine')?.value.trim() || '';
+      const produtoAtual = STATE.produtos.find(prod => prod.id === id);
+      const lancamento = !vitrine && (document.getElementById('editLancamento')?.checked === true);
+      // mantém a data original se já era lançamento — editar o produto não "rejuvenesce" o lançamento
+      const lancamentoEm = lancamento ? ((produtoAtual?.lancamento && produtoAtual?.lancamentoEm) || Date.now()) : null;
+      const estoqueControlado = document.getElementById('editEstoqueControlado')?.checked === true;
+      const temEstoquePorVariacao = medidas.some(item => Object.prototype.hasOwnProperty.call(item, 'quantidade'));
+      if (temEstoquePorVariacao && !estoqueControlado) {
+        alert('Para usar quantidade por medida, ative "Estoque limitado / Saldão".');
+        return;
+      }
+      if (temEstoquePorVariacao && medidas.some(item => !Object.prototype.hasOwnProperty.call(item, 'quantidade'))) {
+        alert('Preencha a quantidade de todas as medidas (use 0 para uma medida sem estoque) ou deixe todas vazias para usar o estoque total do produto.');
+        return;
+      }
+      const variacoesEstoqueModo = temEstoquePorVariacao ? 'individual' : 'unico';
+      const estoqueQuantidade = Math.max(0, parseInt(document.getElementById('editEstoqueQuantidade')?.value, 10) || 0);
+      const mostrarEstoqueGrid = document.getElementById('editMostrarEstoqueGrid')?.checked !== false;
+      const venderSemEstoque = document.getElementById('editVenderSemEstoque')?.checked === true;
+
+      await STATE.db.ref(window.getAbellaPath(`products/${id}`)).update({
+        name: nomeVal,
+        title: nomeVal,
+        sku:  document.getElementById('editSku').value,
+        category:    document.getElementById('editCategoria').value,
+        subcategory: subcat, subCategory: subcat,
+        price: preco, preco: preco,
+        weight: peso, peso: peso,
+        image: img, imagem: img,
+        description: document.getElementById('editDescricao').value,
+        descricao:   document.getElementById('editDescricao').value,
+        dizeres:  listaDizeres,  sayings:  listaDizeres,
+        iniciais: listaIniciais, initials: listaIniciais,
+        medidas,
+        variacoesPrecoModo, variacoesPesoModo, variacoesEstoqueModo,
+        vitrine, legendaVitrine,
+        estoqueControlado, estoqueLimitadoAtivo: estoqueControlado, controleEstoque: estoqueControlado,
+        estoqueQuantidade: estoqueControlado ? estoqueQuantidade : null,
+        estoque: estoqueControlado ? estoqueQuantidade : null,
+        mostrarEstoqueGrid: estoqueControlado ? mostrarEstoqueGrid : false,
+        venderSemEstoque: estoqueControlado ? venderSemEstoque : false,
+        lancamento, lancamentoEm,
+        paused, updatedAt: Date.now()
+      });
+      fecharDrawer();
+      await carregarTudo();
+    } catch(e) { setStatus('❌ Erro ao salvar dados no Firebase', 'error'); }
+  }
+
+  function editarCategoria(slug) {
+    const cat = STATE.categorias[slug];
+    if (!cat) return;
+    const catImg = cat.imagem || cat.image || '';
+
+    abrirDrawer('✏️ Editar Categoria', `
+      <label class="text-xs text-zinc-400 block mb-1">Nome da Categoria</label>
+      <input id="editCatName" class="input-dark" value="${escapeHtml(cat.name || '')}">
+
+      <label class="text-xs text-zinc-400 block mb-1">Descrição</label>
+      <textarea id="editCatDesc" class="input-dark h-20">${escapeHtml(cat.description || '')}</textarea>
+
+      <label class="text-xs text-zinc-400 block mb-1">Link de Imagem</label>
+      <div class="w-full h-32 bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden relative mb-2 flex items-center justify-center">
+        <div class="absolute text-xs text-zinc-600">Sem Imagem Definida</div>
+        <img id="previewCatEdicao" src="${escapeHtml(tratarConversaoImagem(catImg))}" class="w-full h-full object-cover relative z-10" onerror="this.style.opacity='0'">
+      </div>
+      <input id="editCatImagem" class="input-dark" value="${escapeHtml(catImg)}" oninput="tratarInputImagem(this, 'previewCatEdicao')">
+
+      <label class="text-xs text-zinc-400 block mb-1">Status</label>
+      <div class="flex items-center gap-3 p-3 bg-zinc-900/50 border border-zinc-800 rounded-xl mb-3">
+        <input type="checkbox" id="editCatPaused" ${cat.paused ? 'checked' : ''} class="w-4 h-4 accent-red-500">
+        <label for="editCatPaused" class="text-xs text-zinc-400 cursor-pointer">Categoria pausada (não aparece na loja)</label>
+      </div>
+
+      <button onclick="salvarCategoria('${escapeAttr(slug)}')"
+              class="bg-[#caa85c] text-black px-4 py-3 rounded-xl w-full font-bold mt-2 hover:bg-opacity-90">
+        💾 Salvar Alterações
+      </button>
+    `);
+  }
+
+  async function salvarCategoria(slug) {
+    try {
+      const imgVal = document.getElementById('editCatImagem').value.trim();
+      const paused = document.getElementById('editCatPaused')?.checked || false;
+      await STATE.db.ref(window.getAbellaPath(`categories/${slug}`)).update({
+        name:        document.getElementById('editCatName').value,
+        description: document.getElementById('editCatDesc').value,
+        imagem: imgVal, image: imgVal,
+        paused,
+        updatedAt: Date.now()
+      });
+      fecharDrawer();
+      await carregarTudo();
+    } catch(e) { setStatus('❌ Erro ao atualizar categoria', 'error'); }
+  }
+
+  function editarSubcategoria(catSlug, subSlug) {
+    const sub = STATE.categorias[catSlug]?.subcategories?.[subSlug];
+    if (!sub) return;
+    const imgGrid = sub.grid || sub.gridImage || sub.imagem || '';
+    const imgHero = sub.hero || sub.heroImage || sub.imagem || '';
+
+    let catsHtml = '';
+    Object.entries(STATE.categorias).forEach(([slug, cat]) => {
+      catsHtml += `<option value="${escapeHtml(slug)}" ${catSlug === slug ? 'selected' : ''}>${escapeHtml(cat.name || slug)}</option>`
+    });
+
+    abrirDrawer('✏️ Editar Subcategoria', `
+      <label class="text-xs text-zinc-400 block mb-1">Categoria Pai</label>
+      <select id="editSubCatPai" class="input-dark">${catsHtml}</select>
+
+      <label class="text-xs text-zinc-400 block mb-1">Nome da Subcategoria</label>
+      <input id="subName" class="input-dark" value="${escapeHtml(sub.name || sub.title || '')}">
+
+      <label class="text-xs text-zinc-400 block mb-1">Slug da Subcategoria</label>
+      <input id="subSlugNovo" class="input-dark bg-zinc-900 text-zinc-400" value="${escapeHtml(subSlug)}" disabled>
+      <p class="text-[10px] text-zinc-500 mb-2">O slug de identificação técnica não pode ser alterado diretamente para preservar os vínculos dos produtos.</p>
+
+      <label class="text-xs text-zinc-400 block mb-1">Descrição</label>
+      <textarea id="subDesc" class="input-dark h-20">${escapeHtml(sub.description || '')}</textarea>
+
+      <div class="mb-3 p-3 bg-zinc-900 border border-zinc-800 rounded-xl">
+        <label class="text-xs text-zinc-400 block mb-1 font-bold text-[#caa85c]">Imagem do Grid (Listagem)</label>
+        <div class="w-full h-24 bg-black border border-zinc-800 rounded mb-2 overflow-hidden flex items-center justify-center relative">
+          <div class="absolute text-[10px] text-zinc-600">Sem Imagem</div>
+          <img id="previewGrid" src="${escapeHtml(tratarConversaoImagem(imgGrid))}" class="w-full h-full object-cover relative z-10" onerror="this.style.opacity='0'">
+        </div>
+        <input id="subGrid" class="input-dark" value="${escapeHtml(imgGrid)}" oninput="tratarInputImagem(this, 'previewGrid')">
+      </div>
+
+      <div class="mb-3 p-3 bg-zinc-900 border border-zinc-800 rounded-xl">
+        <label class="text-xs text-zinc-400 block mb-1 font-bold text-[#caa85c]">Imagem Hero (Capa Superior)</label>
+        <div class="w-full h-24 bg-black border border-zinc-800 rounded mb-2 overflow-hidden flex items-center justify-center relative">
+          <div class="absolute text-[10px] text-zinc-600">Sem Imagem</div>
+          <img id="previewHero" src="${escapeHtml(tratarConversaoImagem(imgHero))}" class="w-full h-full object-cover relative z-10" onerror="this.style.opacity='0'">
+        </div>
+        <input id="subHero" class="input-dark" value="${escapeHtml(imgHero)}" oninput="tratarInputImagem(this, 'previewHero')">
+      </div>
+
+      <label class="text-xs text-zinc-400 block mb-1">Status</label>
+      <div class="flex items-center gap-3 p-3 bg-zinc-900/50 border border-zinc-800 rounded-xl mb-3">
+        <input type="checkbox" id="subPaused" ${sub.paused ? 'checked' : ''} class="w-4 h-4 accent-red-500">
+        <label for="subPaused" class="text-xs text-zinc-400 cursor-pointer">Subcategoria pausada (não aparece na loja)</label>
+      </div>
+
+      <button onclick="salvarSubcategoria('${escapeAttr(catSlug)}', '${escapeAttr(subSlug)}')"
+              class="bg-[#caa85c] text-black px-4 py-2 rounded-xl w-full font-bold mt-2 hover:bg-opacity-90">
+        💾 Salvar Subcategoria
+      </button>
+    `);
+  }
+
+  async function salvarSubcategoria(catSlugAntigo, subSlug) {
+    try {
+      const novoCatPai = document.getElementById('editSubCatPai').value;
+      const gridVal = document.getElementById('subGrid').value.trim();
+      const heroVal = document.getElementById('subHero').value.trim();
+      const paused  = document.getElementById('subPaused')?.checked || false;
+      const nomeVal = document.getElementById('subName').value;
+      const descVal = document.getElementById('subDesc').value;
+
+      const dadosAtualizados = {
+        name: nomeVal,
+        description: descVal,
+        imagem: gridVal, grid: gridVal, gridImage: gridVal,
+        hero: heroVal, heroImage: heroVal,
+        paused,
+        updatedAt: Date.now()
+      };
+
+      // Se alterou a categoria pai, move o nó no Firebase
+      if (novoCatPai !== catSlugAntigo) {
+        const subAtualRef = STATE.db.ref(window.getAbellaPath(`categories/${catSlugAntigo}/subcategories/${subSlug}`));
+        const subNovoRef = STATE.db.ref(window.getAbellaPath(`categories/${novoCatPai}/subcategories/${subSlug}`));
+        
+        const snap = await subAtualRef.once('value');
+        if (snap.exists()) {
+          await subNovoRef.set({ ...snap.val(), ...dadosAtualizados });
+          await subAtualRef.remove();
+        }
+      } else {
+        await STATE.db.ref(window.getAbellaPath(`categories/${catSlugAntigo}/subcategories/${subSlug}`)).update(dadosAtualizados);
+      }
+
+      fecharDrawer();
+      await carregarTudo();
+    } catch(e) { 
+      setStatus('❌ Erro ao salvar subcategoria', 'error'); 
+    }
+  }
+
+  // ============================================================
+  // DELETAR, DUPLICAR E PAUSAR
+  // ============================================================
+  async function duplicarProduto(id) {
+    const p = STATE.produtos.find(prod => prod.id === id);
+    if (!p) return;
+    const copia = { ...p, sku: (p.sku || '') + '-COPY', lancamento: false, lancamentoEm: null, createdAt: Date.now(), updatedAt: Date.now() };
+    delete copia.id;
+    await STATE.db.ref(window.getAbellaPath('products')).push(copia);
+    await carregarTudo();
+  }
+
+  async function alternarLancamento(id) {
+    const p = STATE.produtos.find(prod => prod.id === id);
+    if (!p || p.vitrine) return;
+    const ativar = !p.lancamento;
+    await STATE.db.ref(window.getAbellaPath(`products/${id}`)).update({
+      lancamento: ativar, lancamentoEm: ativar ? Date.now() : null, updatedAt: Date.now()
+    });
+    // sem carregarTudo(): a lista já atualiza sozinha pelos ouvintes em tempo real
+  }
+
+  async function pausarProduto(id) {
+    const p = STATE.produtos.find(prod => prod.id === id);
+    if (!p) return;
+    await STATE.db.ref(window.getAbellaPath(`products/${id}`)).update({ paused: !p.paused, updatedAt: Date.now() });
+    await carregarTudo();
+  }
+
+  async function pausarCategoria(slug) {
+    const cat = STATE.categorias[slug];
+    if (!cat) return;
+    await STATE.db.ref(window.getAbellaPath(`categories/${slug}`)).update({ paused: !cat.paused, updatedAt: Date.now() });
+    await carregarTudo();
+  }
+
+  async function pausarSubcategoria(catSlug, subSlug) {
+    const sub = STATE.categorias[catSlug]?.subcategories?.[subSlug];
+    if (!sub) return;
+    await STATE.db.ref(window.getAbellaPath(`categories/${catSlug}/subcategories/${subSlug}`)).update({ paused: !sub.paused, updatedAt: Date.now() });
+    await carregarTudo();
+  }
+
+  async function deletarProduto(id) {
+    if (confirm('Deseja realmente excluir permanentemente este produto?')) {
+      await STATE.db.ref(window.getAbellaPath('products')).child(id).remove();
+      await carregarTudo();
+    }
+  }
+
+  async function deletarCategoria(slug) {
+    if (confirm(`Excluir a categoria [${slug}]? Os produtos perderão o vínculo de menu.`)) {
+      await STATE.db.ref(window.getAbellaPath(`categories/${slug}`)).remove();
+      await carregarTudo();
+    }
+  }
+
+  async function deletarSubcategoria(catSlug, subSlug) {
+    if (confirm(`Excluir a subcategoria [${subSlug}] da categoria [${catSlug}]?`)) {
+      await STATE.db.ref(window.getAbellaPath(`categories/${catSlug}/subcategories/${subSlug}`)).remove();
+      await carregarTudo();
+    }
+  }
+
+  // ============================================================
+  // EVENTOS E ATIVAÇÃO DE COMPONENTES
+  // ============================================================
+  function wireSearch() {
+    document.getElementById('buscaGlobal').addEventListener('input', () => {
+      clearTimeout(STATE.buscaDebounceTimer);
+      STATE.buscaDebounceTimer = setTimeout(renderCurrentTab, CONFIG.debounceBusca);
+    });
+    ['filtroTipo', 'filtroCategoria', 'filtroSubcategoria', 'filtroLancamento'].forEach(id => {
+      document.getElementById(id)?.addEventListener('change', () => renderCurrentTab());
+    });
+  }
+
+  function wireTabs() {
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        ['produtos', 'categorias', 'subcategorias', 'configuracoes'].forEach(t => {
+          document.getElementById('tab-' + t)?.classList.add('hidden');
+        });
+        document.getElementById('tab-' + btn.dataset.tab)?.classList.remove('hidden');
+        renderCurrentTab();
+      });
+    });
+  }
+
+  // ============================================================
+  // INICIALIZAÇÃO ASSÍNCRONA (INIT)
+  // ============================================================
+  (async function init() {
+    let t = 0;
+    while (!STATE.db && t < CONFIG.firebaseRetries) {
+      STATE.db = resolverDB();
+      if (!STATE.db) { await new Promise(r => setTimeout(r, CONFIG.firebaseRetryDelay)); t++; }
+    }
+    if (!STATE.db) return setStatus('❌ Falha ao carregar o Firebase SDK', 'error');
+
+    let tPath = 0;
+    while (typeof window.getAbellaPath !== 'function' && tPath < CONFIG.firebaseRetries) {
+      await new Promise(r => setTimeout(r, CONFIG.firebaseRetryDelay));
+      tPath++;
+    }
+    if (typeof window.getAbellaPath !== 'function') {
+      console.warn('getAbellaPath não encontrada. Usando caminhos padrão.');
+      window.getAbellaPath = function(p) { return 'abella/' + p; };
+    }
+
+    wireTabs();
+    wireSearch();
+    document.getElementById('btnRefresh').addEventListener('click', () => carregarTudo());
+    await carregarTudo();
+  })();
+
+  // MAPEAMENTO GLOBAL COMPLETO PARA ESCOPO DE EXECUÇÃO DO INNERHTML
+  window.editarProduto    = editarProduto;
+  window.salvarProduto    = salvarProduto;
+  window.duplicarProduto  = duplicarProduto;
+  window.pausarProduto    = pausarProduto;
+  window.alternarLancamento = alternarLancamento;
+  window.deletarProduto   = deletarProduto;
+  window.editarCategoria  = editarCategoria;
+  window.salvarCategoria  = salvarCategoria;
+  window.pausarCategoria  = pausarCategoria;
+  window.editarSubcategoria  = editarSubcategoria;
+  window.salvarSubcategoria  = salvarSubcategoria;
+  window.pausarSubcategoria  = pausarSubcategoria;
+  window.fecharDrawer        = fecharDrawer;
+  window.toggleModoVitrine   = toggleModoVitrine;
+  window.tratarInputImagem   = tratarInputImagem;
+  window.handleImageError    = handleImageError;
+  window.carregarSubcategoriasProduto         = carregarSubcategoriasProduto;
+  window.carregarSubcategoriasProdutoCriacao  = carregarSubcategoriasProdutoCriacao;
+  window.abrirCriacaoPorAba   = abrirCriacaoPorAba;
+  window.salvarNovoProduto     = salvarNovoProduto;
+  window.salvarNovaCategoria   = salvarNovaCategoria;
+  window.salvarNovaSubcategoria = salvarNovaSubcategoria;
+  window.deletarCategoria      = deletarCategoria;
+  window.deletarSubcategoria   = deletarSubcategoria;
+  window.adicionarTagInput     = adicionarTagInput;
+  window.importarVariacoes     = importarVariacoes;
+  </script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+/* Camada visual da compra rápida; não modifica o tema do modo completo. */
+#modo-compra-switch {
+    display: flex;
+    width: min(100%, 460px);
+    margin: var(--space-5) auto var(--space-4);
+    padding: 4px;
+    gap: 4px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+}
+#modo-compra-switch a {
+    flex: 1;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    padding: 10px 14px;
+    color: var(--color-secondary);
+    text-align: center;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+#modo-compra-switch a[aria-current="page"] {
+    color: #17130d;
+    background: var(--color-primary, #d7b56d);
+}
+#quick-buy-navigation,
+#quick-buy-search-submit,
+#quick-cart-bar { display: none; }
+html.modo-compra-rapida #quick-buy-navigation {
+    display: block;
+    margin: var(--space-4) 0 var(--space-6);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+html.modo-compra-rapida #quick-buy-search-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-height: 48px;
+    margin: 0;
+    padding: 10px 16px;
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    color: #17130d;
+    background: var(--color-primary, #d7b56d);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.quick-buy-search-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    width: min(100%, 520px);
+    margin-top: var(--space-4);
+}
+.quick-buy-search-field { position: relative; flex: 1 1 auto; min-width: 0; }
+.quick-buy-search-field input { width: 100%; min-height: 48px; padding-left: 44px !important; }
+.quick-buy-search-icon {
+    position: absolute;
+    top: 50%;
+    left: 15px;
+    transform: translateY(-50%);
+    color: var(--color-secondary);
+    pointer-events: none;
+}
+html:not(.modo-compra-rapida) .quick-buy-search-row {
+    display: block;
+    width: min(100%, 420px);
+    margin-top: var(--space-4);
+}
+html:not(.modo-compra-rapida) .quick-buy-search-field { width: 100%; }
+html:not(.modo-compra-rapida) .quick-buy-search-field input { padding-left: var(--space-8) !important; }
+html:not(.modo-compra-rapida) .quick-buy-search-icon { left: var(--space-4); }
+.quick-buy-category-row {
+    display: grid;
+    grid-template-columns: minmax(150px, 260px) 1fr;
+    gap: var(--space-4);
+    align-items: center;
+}
+.quick-buy-category-row label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--color-secondary);
+    font-size: 12px;
+    font-weight: 600;
+}
+#quick-buy-category { min-height: 46px; }
+#quick-buy-subcategories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+}
+.quick-buy-chip {
+    min-height: 42px;
+    padding: 9px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    color: var(--color-text);
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+.quick-buy-chip:hover,
+.quick-buy-chip.is-active {
+    border-color: var(--color-primary);
+    color: var(--color-primary-hover);
+    background: rgba(var(--color-primary-rgb), .1);
+}
+.quick-buy-category-note,
+#quick-buy-status {
+    color: var(--color-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+}
+#quick-buy-status { margin: var(--space-3) 0 0; }
+.quick-buy-add,
+.card-comprar {
+    width: 100%;
+    min-height: 44px;
+    margin-top: var(--space-3);
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    color: #17130d;
+    background: var(--color-primary, #d7b56d);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.quick-buy-add:hover,
+.card-comprar:hover { filter: brightness(1.04); }
+.card-comprar:focus-visible,
+.quick-buy-add:focus-visible,
+.quick-buy-chip:focus-visible,
+#quick-buy-search-submit:focus-visible,
+#modo-compra-switch a:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+}
+html.modo-compra-rapida #produtoBannerWrap,
+html.modo-compra-rapida #categoriaResumo { display: none !important; }
+html.modo-compra-rapida #grid-produtos.quick-buy-grid-hidden,
+html.modo-compra-rapida #grid-produtos.quick-buy-grid-hidden + #no-result { display: none !important; }
+html.modo-compra-rapida body { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+html.modo-compra-rapida #quick-cart-bar {
+    position: fixed;
+    z-index: 80;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: 12px max(var(--space-4), env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-right));
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: 0 -8px 28px rgba(0,0,0,.12);
+}
+#quick-cart-summary { display: flex; align-items: baseline; gap: 10px; color: var(--color-text); }
+#quick-cart-count { font-size: 13px; color: var(--color-secondary); }
+#quick-cart-total { font-size: 17px; font-weight: 700; }
+#quick-cart-link {
+    min-width: 150px;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    border-radius: var(--radius-md);
+    color: #17130d;
+    background: var(--color-primary, #d7b56d);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+html.modo-compra-rapida .aurora-header { z-index: 81; }
+
+@media (max-width: 760px) {
+    html.modo-compra-rapida #breadcrumb-slot { display: none; }
+    html.modo-compra-rapida .product-listing-section {
+        padding-top: var(--space-2) !important;
+        padding-bottom: var(--space-2) !important;
+    }
+    html.modo-compra-rapida .product-page-controls { gap: 8px !important; margin-bottom: 12px !important; }
+    html.modo-compra-rapida .quick-buy-search-row { width: 100%; margin-top: 8px; gap: 6px; }
+    html.modo-compra-rapida .quick-buy-search-field input { min-height: 46px; padding-left: 40px !important; font-size: 14px; }
+    html.modo-compra-rapida #quick-buy-search-submit { min-height: 46px; padding: 9px 13px; border-radius: var(--radius-md); }
+    #modo-compra-switch { margin-top: var(--space-3); }
+    #modo-compra-switch a { font-size: 10px; padding-inline: 8px; }
+    html.modo-compra-rapida #modo-compra-switch { width: 100%; margin: 4px auto 0; }
+    html.modo-compra-rapida #modo-compra-switch a { min-height: 42px; }
+    html.modo-compra-rapida #quick-buy-navigation { margin: 8px 0 12px; padding: 12px; }
+    .quick-buy-category-row { grid-template-columns: 1fr; gap: 8px; }
+    html.modo-compra-rapida #quick-buy-category { min-height: 44px; }
+    html.modo-compra-rapida #quick-buy-subcategories {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        overflow: visible;
+        padding: 0;
+    }
+    html.modo-compra-rapida .quick-buy-chip {
+        width: 100%;
+        min-height: 42px;
+        padding: 8px 10px;
+        font-size: 12px;
+        line-height: 1.2;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    html.modo-compra-rapida #quick-buy-status { margin-top: 8px; line-height: 1.35; }
+    html.modo-compra-rapida #grid-produtos.aurora-grid { grid-template-columns: repeat(4, 1fr); gap: var(--space-3); }
+    html.modo-compra-rapida #grid-produtos .col-3 { grid-column: span 2; }
+    html.modo-compra-rapida #grid-produtos .aurora-card--product .body { padding: var(--space-3); }
+    html.modo-compra-rapida #grid-produtos .aurora-card--product .title { font-size: 14px; }
+    html.modo-compra-rapida #grid-produtos .aurora-card--product .price { font-size: 17px; }
+    #quick-cart-link { min-width: 132px; }
+}
+
+@media (max-width: 360px) {
+    html.modo-compra-rapida #quick-cart-bar { gap: 8px; padding-right: 10px; padding-left: 10px; }
+    #quick-cart-summary { gap: 6px; }
+    #quick-cart-total { font-size: 15px; }
+    #quick-cart-link { min-width: 116px; padding-inline: 10px; font-size: 13px; }
+}
