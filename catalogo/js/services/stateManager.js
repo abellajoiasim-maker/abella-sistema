@@ -9,7 +9,7 @@
 
     // Repositório privado de dados em tempo de execução
     const _state = {
-        store: { id: 'abella', nome: 'Abella Joias' },
+        store: { id: 'abella', nome: 'Abella Joias Atacado de Joias no Bruto' },
         catalog: { produtos: [], categorias: [], configuracoes: {} },
         cart: [],
         filters: { categoriaAtiva: null, subcategoriaAtiva: null, busca: '', ordenacao: 'padrao' },

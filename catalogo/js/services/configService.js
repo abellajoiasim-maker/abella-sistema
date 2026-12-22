@@ -13,8 +13,8 @@
 
     // FALLBACKS OPERACIONAIS INSTITUCIONAIS DEFENSIVOS
     const DEFAULT_SETTINGS = Object.freeze({
-        nomeEmpresa: 'Abella Joias',
-        slogan: 'Atacado de Joias no Bruto e Semi-joias',
+        nomeEmpresa: 'Abella Joias Atacado de Joias no Bruto',
+        slogan: 'Atacado de Joias no Bruto',
         logo: '',
         banner: '',
         whatsEmpresa: '5519988207658',

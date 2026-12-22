@@ -82,7 +82,7 @@
   </style>
 
 
-</head>
+<script src="../../js/busca-abella.js"></script></head>
 
 <body class="bg-black text-white">
   <div class="max-w-7xl mx-auto p-4">
@@ -531,7 +531,7 @@ const DataService = {
 
     const filtrados = STATE.produtos.filter(p => {
       const texto = [(p.name || ''), (p.sku || ''), (p.category || ''), DataService.getSubcategory(p)].join(' ').toLowerCase();
-      return (!termos || texto.includes(termos))
+      return (!termos || AbellaBusca.casaProduto(p, termos, [p.category, DataService.getSubcategory(p)]))
           && (!filtroCat || p.category === filtroCat)
           && (!filtroSub || DataService.getSubcategory(p) === filtroSub)
           && (!soLancamentos || p.lancamento === true);

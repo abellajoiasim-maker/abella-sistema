@@ -1,7 +1,7 @@
 // Central SEO IQ200 - Orquestrador de Metadados e Dados Estruturados
 class CentralSeoIQ200 {
   constructor(config = {}) {
-    this.siteName = config.siteName || "Abella Joias";
+    this.siteName = config.siteName || "Abella Joias Atacado de Joias no Bruto";
     this.defaultImage = config.defaultImage || "https://sualoja.com/assets/default-share.jpg";
   }
 
@@ -85,4 +85,4 @@ class CentralSeoIQ200 {
 }
 
 // Instância global pronta para uso nos modais ou páginas de produtos
-const seoIQ200 = new CentralSeoIQ200({ siteName: "Abella Joias" });
+const seoIQ200 = new CentralSeoIQ200({ siteName: "Abella Joias Atacado de Joias no Bruto" });

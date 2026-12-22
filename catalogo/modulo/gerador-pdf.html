@@ -5,7 +5,7 @@
 
 <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Catálogo de atacado | Abella Joias</title>
+<title>Catálogo de atacado | Abella Joias Atacado de Joias no Bruto</title>
 <link rel="stylesheet" href="../../fonts.css">
 <style>
 :root{--navy:#23384a;--gold:#b28a4b;--ink:#2a3238;--muted:#6d7577;--line:#e3dccd;--paper:#fbf9f4}
@@ -107,10 +107,10 @@ function render() {
     ? `<table><tbody>${g.rows.map(r => `<tr><td class="t-ph"><img src="${esc(r.img)}" alt=""></td><td>${esc(r.sku)}</td><td><b>${esc(r.nome)}</b></td><td>${peso(r)}</td><td class="r">${preco(r)}</td></tr>`).join('')}</tbody></table>`
     : `<div class="grid">${g.rows.map(r => `<article class="card"><div class="ph"><img src="${esc(r.img)}" alt=""></div><div class="info"><div class="ref">REF. ${esc(r.sku)}</div><h4>${esc(r.nome)}</h4><div class="meta">${preco(r)}</div><div class="meta">${peso(r)}</div></div></article>`).join('')}</div>`}</section>`).join('') || '<p class="empty">Marque categorias ou busque um modelo (ex.: coração) para montar o catálogo.</p>';
   const agora = new Date().toLocaleDateString('pt-BR');
-  $('sheet').innerHTML = `<header class="cover"><div></div><div><h2>Abella <em>Joias</em></h2><p>${esc(opts.title || 'Catálogo de joias no bruto · Limeira-SP')}</p></div></header>
+  $('sheet').innerHTML = `<header class="cover"><div></div><div><h2>Abella <em>Joias</em> Atacado de Joias no Bruto</h2><p>${esc(opts.title || 'Catálogo de joias no bruto · Limeira-SP')}</p></div></header>
     <p class="prep">${opts.customer ? `Preparado para <b>${esc(opts.customer)}</b> · ` : ''}Emitido em ${agora}</p>
     <div class="terms"><span>Sem pedido mínimo</span><span>Peças no bruto, sem banho</span><span>Envio para todo o Brasil</span>${opts.valid ? `<span>Preços válidos até ${opts.valid.split('-').reverse().join('/')}</span>` : ''}</div>${body}
-    <footer class="foot"><span>Abella Joias${cfg.whatsapp ? ' · WhatsApp ' + esc(cfg.whatsapp) : ''}</span><span>abellajoias.com.br · @abellajoiasoficial</span></footer>`;
+    <footer class="foot"><span>Abella Joias Atacado de Joias no Bruto${cfg.whatsapp ? ' · WhatsApp ' + esc(cfg.whatsapp) : ''}</span><span>abellajoias.com.br · @abellajoiasoficial</span></footer>`;
   renderPick();
   const imgs = [...document.querySelectorAll('#sheet img')];
   const btn = $('btn-print'); btn.disabled = true;

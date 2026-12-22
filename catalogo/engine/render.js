@@ -108,7 +108,7 @@ Depende de: nenhum (puro JS + classes CSS do Sprint 1)
                    href="produtos.html?categoria=${encodeURIComponent(categoriaSlug)}&subcategoria=${encodeURIComponent(subSlug)}"
                    aria-label="Ver produtos de ${nomeEsc}">
                     <div class="media">
-                        <img src="${img}" alt="${nomeEsc} — Abella Joias" loading="lazy" onerror="this.onerror=null;this.src='${fallbackEsc}'">
+                        <img src="${img}" alt="${nomeEsc} — Abella Joias Atacado de Joias no Bruto" loading="lazy" onerror="this.onerror=null;this.src='${fallbackEsc}'">
                     </div>
                     <div class="body">
                         <p class="title">${nomeEsc}</p>
@@ -176,6 +176,7 @@ Depende de: nenhum (puro JS + classes CSS do Sprint 1)
                 <div class="aurora-card aurora-card--product" ${clickAttr}>
                     <div class="media">
                         <img src="${img}" alt="${escapeHtml(altTexto)}" loading="lazy" onerror="this.onerror=null;this.src='${escapeHtml(fallbackImg())}'">
+                        ${window.fotoExtraCard ? window.fotoExtraCard(data) : ''}
                         ${badgeHTML}
                     </div>
                     <div class="body">

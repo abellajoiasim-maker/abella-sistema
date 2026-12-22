@@ -17,12 +17,12 @@
 
         return [
             {
-                pergunta: 'A Abella Joias vende no atacado ou no varejo?',
-                resposta: 'A Abella Joias trabalha exclusivamente com venda no atacado de semijoias e joias no bruto, direto de fábrica em Limeira-SP.'
+                pergunta: 'A Abella Joias Atacado de Joias no Bruto vende no atacado ou no varejo?',
+                resposta: 'A Abella Joias Atacado de Joias no Bruto trabalha exclusivamente com venda no atacado de joias no bruto, direto de fábrica em Limeira-SP.'
             },
             {
                 pergunta: 'Existe pedido mínimo para comprar no atacado?',
-                resposta: 'Não trabalhamos com pedido mínimo! Na Abella Joias você pode comprar exatamente a quantidade que precisa, seja para testar modelos ou repor o seu estoque'
+                resposta: 'Não trabalhamos com pedido mínimo! Na Abella Joias Atacado de Joias no Bruto você pode comprar exatamente a quantidade que precisa, seja para testar modelos ou repor o seu estoque'
             },
             {
                 pergunta: 'Quais as formas de pagamento aceitas?',

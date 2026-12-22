@@ -21,7 +21,7 @@
      * Ex: "Brinco Estrela — Brincos Fixos Médios — banhado a ouro — Abella Joias atacado"
      */
     function gerarAltProduto(produto) {
-        if (!produto) return 'Abella Joias';
+        if (!produto) return 'Abella Joias Atacado de Joias no Bruto';
 
         const nome = capitalizar(produto.nome || produto.name || 'Produto');
         const categoria = capitalizar(produto.categoriaId || produto.category || '');
@@ -41,7 +41,7 @@
 
         if (acabamento) partes.push(acabamento);
 
-        partes.push('Abella Joias atacado');
+        partes.push('Abella Joias Atacado de Joias no Bruto');
 
         return partes.filter(Boolean).join(' — ');
     }
@@ -51,13 +51,13 @@
      * Ex: "Conjunto Médio — Brincos Fixos Médios — veja como fica no corpo — Abella Joias atacado"
      */
     function gerarAltVitrine(produto) {
-        if (!produto) return 'Abella Joias';
+        if (!produto) return 'Abella Joias Atacado de Joias no Bruto';
 
         const nome = capitalizar(produto.nome || produto.name || 'Coleção');
         const categoria = capitalizar(produto.categoriaId || produto.category || '');
         const subcategoria = capitalizar(produto.subcategoriaId || produto.subcategory || '');
 
-        return [nome, categoria, subcategoria, 'veja como fica no corpo', 'Abella Joias atacado']
+        return [nome, categoria, subcategoria, 'veja como fica no corpo', 'Abella Joias Atacado de Joias no Bruto']
             .filter(Boolean).join(' — ');
     }
 

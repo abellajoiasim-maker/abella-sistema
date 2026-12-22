@@ -6,7 +6,7 @@
         <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Dashboard de Pedidos & Romaneios • Abella Joias</title>
+    <title>Dashboard de Pedidos & Romaneios • Abella Joias Atacado de Joias no Bruto</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
@@ -137,7 +137,7 @@
     </style>
 
 
-</head>
+<script src="../../js/busca-abella.js"></script></head>
 <body class="bg-zinc-950 text-zinc-100 p-4 md:p-6 min-h-screen">
 
     <!-- Container Principal (Empilha o Cabeçalho e a Lista de Pedidos) -->
@@ -739,7 +739,7 @@
                                 <option value="Cancelado" ${p.status === 'Cancelado' ? 'selected' : ''}>Cancelado</option>
                             </select>
                             <div class="flex gap-1.5 w-full sm:w-auto">
-                                ${(function(){ var d = String(p.whats || p.whatsapp || p.contato || '').replace(/\D/g, ''); if (d.length < 10) return ''; if (d.length <= 11) d = '55' + d; var txt = p.status === 'Sacola' ? 'Olá ' + (p.cliente || p.nome || '') + '! Vi que você montou uma sacola na Abella Joias. Posso te ajudar a finalizar?' : 'Olá ' + (p.cliente || p.nome || '') + '!'; return '<a href="https://wa.me/' + d + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener" class="flex-1 sm:flex-none text-center bg-emerald-900/30 hover:bg-emerald-900/60 border border-emerald-700/50 text-emerald-300 font-bold text-[11px] px-3 py-1.5 rounded-xl transition-all">💬 WhatsApp</a>'; })()}
+                                ${(function(){ var d = String(p.whats || p.whatsapp || p.contato || '').replace(/\D/g, ''); if (d.length < 10) return ''; if (d.length <= 11) d = '55' + d; var txt = p.status === 'Sacola' ? 'Olá ' + (p.cliente || p.nome || '') + '! Vi que você montou uma sacola na Abella Joias Atacado de Joias no Bruto. Posso te ajudar a finalizar?' : 'Olá ' + (p.cliente || p.nome || '') + '!'; return '<a href="https://wa.me/' + d + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener" class="flex-1 sm:flex-none text-center bg-emerald-900/30 hover:bg-emerald-900/60 border border-emerald-700/50 text-emerald-300 font-bold text-[11px] px-3 py-1.5 rounded-xl transition-all">💬 WhatsApp</a>'; })()}
                                 <button onclick="abrirModalEditarPedido('${id}')" class="flex-1 sm:flex-none bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-bold text-[11px] px-3 py-1.5 rounded-xl transition-all">✏️ Editar</button>
                                 <button onclick="abrirMenuRomaneio('${id}')" class="flex-1 sm:flex-none bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-bold text-[11px] px-3 py-1.5 rounded-xl transition-all">🖨️ Romaneio</button>
                                 <button onclick="deletarPedidoUI('${id}')" class="bg-rose-950/20 hover:bg-rose-950/50 border border-rose-900/40 text-rose-400 font-bold text-[11px] px-2.5 py-1.5 rounded-xl transition-all">Deletar</button>
@@ -1080,7 +1080,7 @@ document.getElementById('editPedidoObservacoes').value = p.observacoes || '';
             var filtrados = lista.filter(function(prod) {
                 var nome = (prod.nome || prod.name || '').toLowerCase();
                 var sku = (prod.sku || prod.codigo || '').toLowerCase();
-                return nome.includes(termo) || sku.includes(termo);
+                return AbellaBusca.casaProduto(prod, termo);
             });
             renderizarResultadosBuscaCatalogo(filtrados);
         }
@@ -1503,7 +1503,7 @@ doc.text(`PEDIDO: ${p.numeroPedido || 'N/A'}`, 40, 14, { align: "center" });
             var filtrados = lista.filter(function(prod) {
                 var nome = (prod.nome || prod.name || '').toLowerCase();
                 var sku = (prod.sku || prod.codigo || '').toLowerCase();
-                return nome.includes(termo) || sku.includes(termo);
+                return AbellaBusca.casaProduto(prod, termo);
             });
             renderizarResultadosBuscaCatalogoAvulso(filtrados);
         }

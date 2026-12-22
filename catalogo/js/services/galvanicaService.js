@@ -86,11 +86,11 @@ const GalvanicaService = {
 
         // Texto ALT enriquecido com palavras-chave estratégicas para motores de busca
         const altSeo = raw.altSeo || 
-            `${nome} — Galvânica parceira Abella Joias para banho, folheação e galvanoplastia em ${endereco}`;
+            `${nome} — Galvânica parceira Abella Joias Atacado de Joias no Bruto para banho, folheação e galvanoplastia em ${endereco}`;
 
         // Ligação formatada para o WhatsApp com mensagem de conversão
         const mensagemWhats = encodeURIComponent(
-            `Olá ${nome}. Sou cliente da Abella Joias e gostaria de solicitar informações sobre o serviço de banho e folheação de semijoias no bruto. Como podemos prosseguir?`
+            `Olá ${nome}. Sou cliente da Abella Joias Atacado de Joias no Bruto e gostaria de solicitar informações sobre o serviço de banho e folheação de semijoias no bruto. Como podemos prosseguir?`
         );
         const whatsUrl = whatsappNum ? `https://wa.me/${whatsappNum}?text=${mensagemWhats}` : null;
 

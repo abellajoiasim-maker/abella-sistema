@@ -321,7 +321,7 @@
             const freteFixo    = parseFloat(cfg.freteFixo || cfg.frete || 0);
             const freteGratis  = parseFloat(cfg.freteGratisAlvo || cfg.freteGratis || 100);
             const whatsDestino = cfg.whatsapp || CONFIG.WHATSAPP_FALLBACK;
-            const nomeLoja     = cfg.name || 'Abella Joias';
+            const nomeLoja     = cfg.name || 'Abella Joias Atacado de Joias no Bruto';
 
             const subtotal  = _round2(itens.reduce((a, i) => a + i.subtotal,  0));
             const pesoTotal = itens.reduce((a, i) => a + i.pesoTotal, 0);

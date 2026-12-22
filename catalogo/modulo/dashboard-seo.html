@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
         <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard SEO IQ200 • Abella Joias</title>
+    <title>Dashboard SEO IQ200 • Abella Joias Atacado de Joias no Bruto</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
@@ -29,7 +29,7 @@
     </style>
 
 
-</head>
+<script src="../../js/busca-abella.js"></script></head>
 <body class="bg-zinc-950 text-zinc-100 p-4 md:p-6 min-h-screen">
 
     <div class="max-w-7xl mx-auto flex flex-col gap-6">
@@ -164,7 +164,7 @@
             let itens = AVALIACOES.filter(({ produto }) => {
                 const nome = (produto.nome || produto.name || '').toLowerCase();
                 const sku = (produto.sku || produto.codigo || '').toLowerCase();
-                return !termo || nome.includes(termo) || sku.includes(termo);
+                return !termo || AbellaBusca.casaProduto(produto, termo);
             });
             if (nivelFiltro) itens = itens.filter(i => i.nivel === nivelFiltro);
             if (imagemFiltro === 'com') itens = itens.filter(i => temImagem(i.produto));

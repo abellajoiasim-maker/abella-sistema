@@ -87,7 +87,7 @@
 
     // DEFINIÇÃO DO ROOT DIRECTORY DO BANCO EM PRODUÇÃO (EXCLUSIVO ABELLA)
     Object.defineProperty(window, 'ABELLA_DB_ROOT', { value: 'abella', writable: false, configurable: false });
-    Object.defineProperty(window, 'STORE_NAME', { value: 'Abella Joias', writable: false, configurable: false });
+    Object.defineProperty(window, 'STORE_NAME', { value: 'Abella Joias Atacado de Joias no Bruto', writable: false, configurable: false });
 
     // HELPER COMPATÍVEL DE DIRECIONAMENTO DE PATHS
     const getAbellaPath = function (path = '') {

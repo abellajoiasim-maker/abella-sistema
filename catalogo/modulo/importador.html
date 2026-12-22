@@ -4,7 +4,7 @@
     <style id="auth-guard-hide">html{visibility:hidden !important;}</style>
     <meta charset="UTF-8">
         <meta name="robots" content="noindex, nofollow">
-<title>Super Importador Premium • Abella Joias</title>
+<title>Super Importador Premium • Abella Joias Atacado de Joias no Bruto</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 
@@ -55,7 +55,7 @@
     </style>
 
 
-</head>
+<script src="../../js/busca-abella.js"></script></head>
 
 <body class="min-h-screen p-4 md:p-8">
 
@@ -69,7 +69,7 @@
                         Super Importador Premium
                     </h1>
                     <p class="text-zinc-400 text-sm leading-relaxed max-w-3xl">
-                        Sistema inteligente de importação e exportação CSV/.XLSX totalmente integrado ao catálogo premium Abella Joias.
+                        Sistema inteligente de importação e exportação CSV/.XLSX totalmente integrado ao catálogo premium Abella Joias Atacado de Joias no Bruto.
                     </p>
                     <button onclick="AuthGuard.logout()" class="h-9 px-4 rounded-xl border border-zinc-800 text-xs uppercase font-black tracking-wider text-zinc-400 hover:text-rose-400 hover:border-rose-900 transition-colors w-fit">
                         Sair
@@ -390,7 +390,7 @@
             if (!bateCategoria) return false;
             if (!termo) return true;
             const alvo = normalizarTexto(`${p.name || ''} ${p.sku || ''}`);
-            return alvo.includes(termo);
+            return AbellaBusca.casaProduto(p, termo);
         }).slice(0, 300); // teto de segurança pra não travar o navegador com milhares de linhas
 
         if (filtrados.length === 0) {

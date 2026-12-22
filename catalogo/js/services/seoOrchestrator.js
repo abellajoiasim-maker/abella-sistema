@@ -45,7 +45,7 @@ class SeoOrchestrator {
 
   buildSeoPayload(product, slug) {
     return {
-      title: `${product.nome} | Atacado Abella Joias`,
+      title: `${product.nome} | Abella Joias Atacado de Joias no Bruto`,
       description: product.descricao || `Compre ${product.nome} no atacado direto de fábrica em Limeira.`,
       canonical: this.buildCatalogUrl(product),
       robots: "index, follow"
@@ -54,7 +54,7 @@ class SeoOrchestrator {
 
   buildOpenGraphPayload(product, slug) {
     return {
-      ogTitle: `${product.nome} | Abella Joias`,
+      ogTitle: `${product.nome} | Abella Joias Atacado de Joias no Bruto`,
       ogDescription: product.descricao || "Atacado de Joias no Bruto.",
       ogImage: product.imagemPrincipal || "https://cdn.jsdelivr.net/gh/abellajoiasim-maker/abella-joias-cdn@main/home/og-catalogo.jpg",
       ogUrl: this.buildCatalogUrl(product),
@@ -66,7 +66,7 @@ class SeoOrchestrator {
     return {
       availability: product.estoque > 0 ? "in_stock" : "out_of_stock",
       condition: "new",
-      brand: "Abella Joias",
+      brand: "Abella Joias Atacado de Joias no Bruto",
       price: product.preco || 0
     };
   }
@@ -80,7 +80,7 @@ class SeoOrchestrator {
       "description": product.descricao,
       "brand": {
         "@type": "Brand",
-        "name": "Abella Joias"
+        "name": "Abella Joias Atacado de Joias no Bruto"
       },
       "offers": {
         "@type": "Offer",
