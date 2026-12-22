@@ -48,19 +48,24 @@ td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}tr{
 @page{size:A4;margin:10mm}
 @media print{body{background:#fff}.no-print{display:none!important}.sheet{margin:0;padding:0;width:auto;box-shadow:none}}
 @media(max-width:720px){.sheet{padding:16px;margin:10px auto}.grid{grid-template-columns:repeat(2,1fr)}.cover{grid-template-columns:1fr}}
-</style>
+.toolbar{max-height:70vh;overflow:auto}.pick-grid{max-height:220px}.btn2{border:1px solid #c9b183;background:#fff;border-radius:20px;padding:6px 12px;font-size:12px;cursor:pointer}.pick{margin:10px 0;border:1px solid #c9b183;border-radius:10px;padding:8px 12px;background:#fffdf8}.pick summary{cursor:pointer;font-weight:600}.pick-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:300px;overflow:auto}.pk{display:flex;gap:8px;align-items:center;border:1px solid #ddd3c2;border-radius:8px;padding:5px;font-size:11px;cursor:pointer;background:#fff}.pk img{width:44px;height:44px;object-fit:cover;border-radius:4px;flex:none}.pk input{flex:none}.pk.off{opacity:.45}.pk b{display:block}</style>
 </head>
 <body>
 <div class="toolbar no-print"><div class="toolbar-in">
   <h1>Catálogo Abella em PDF</h1>
   <div class="tb-row">
+    <label>Título do catálogo (opcional)<input type="text" id="o-title" maxlength="60" placeholder="Ex.: Linha Corações"></label>
     <label>Preparado para (opcional)<input type="text" id="o-customer" maxlength="80" placeholder="Nome do lojista"></label>
     <label>Preços válidos até<input type="date" id="o-valid"></label>
     <label>Formato<span class="chk"><input type="radio" name="o-layout" value="grid" checked> Com fotos</span><span class="chk"><input type="radio" name="o-layout" value="table"> Tabela de preços</span></label>
     <label>Mostrar<span class="chk"><input type="checkbox" id="o-min" checked> Peso</span></label>
     <button class="btn" id="btn-print" disabled>Baixar PDF</button>
   </div>
+  <div class="tb-row"><label style="flex:1;min-width:260px">Buscar modelos específicos (nome, referência ou descrição)<input type="text" id="o-search" placeholder="Ex.: coração, flor, estrela — separe por vírgula"></label></div>
   <div class="cats" id="o-cats" aria-label="Categorias no catálogo"></div>
+  <details class="pick" id="o-pickbox"><summary>Escolher peças uma a uma</summary>
+    <div class="pick-bar"><button type="button" class="btn2" id="p-all">Marcar todas as visíveis</button><button type="button" class="btn2" id="p-none">Desmarcar todas</button><span id="p-count"></span></div>
+    <div class="pick-grid" id="o-pick"></div></details>
   <p class="hint" id="o-status">Carregando produtos…</p>
   <p class="hint">Ao clicar em <b>Baixar PDF</b>, escolha <b>Salvar como PDF</b> em "Destino" na janela que abrir. Os preços são os de atacado que estão na loja agora, com as ofertas ativas. Marque poucas categorias por vez para o PDF ficar leve.</p>
 </div></div>
@@ -70,22 +75,43 @@ const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const brl = v => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const natural = (a, b) => String(a).localeCompare(String(b), 'pt-BR', { numeric: true });
-const opts = { customer: '', valid: '', layout: 'grid', peso: true, cats: new Set() };
+const norm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// "corações" e "coração" viram a mesma raiz; "flores" vira "flor"
+const raiz = t => { const r = t.replace(/(oes|aes|ao|es|s)$/, ''); return r.length >= 3 ? r : t; };
+const opts = { customer: '', title: '', valid: '', layout: 'grid', peso: true, cats: new Set(), termos: [] };
 let rows = [], cfg = {}, ordem = [];
-const groups = () => ordem.map(c => ({ name: c.nome, rows: rows.filter(r => r.cat === c.id).sort((a, b) => natural(a.sku, b.sku)) })).filter(g => g.rows.length);
+const casa = r => !opts.termos.length || opts.termos.some(t => r.txt.includes(t));
+const naCat = c => rows.filter(r => r.cat === c.id);
+const groups = () => ordem.map(c => ({ id: c.id, name: c.nome, rows: naCat(c).sort((a, b) => natural(a.sku, b.sku)) })).filter(g => g.rows.length);
 const preco = r => `<b class="price">${r.apartir ? 'a partir de ' : ''}${esc(brl(r.price))}</b>${r.original > r.price ? `<span class="was">${esc(brl(r.original))}</span>` : ''}`;
 const peso = r => opts.peso && r.peso ? `${r.peso.toFixed(2)} g` : '';
+function aplicarBusca(soCats) {
+  rows.forEach(r => { if (!soCats || soCats.has(r.cat)) r.on = opts.cats.has(r.cat) && casa(r); });
+}
+function atualizarContagens() {
+  document.querySelectorAll('[data-cnt]').forEach(el => {
+    const g = groups().find(x => x.id === el.dataset.cnt); if (!g) return;
+    const n = g.rows.filter(casa).length;
+    el.textContent = opts.termos.length ? `${n} de ${g.rows.length}` : g.rows.length;
+  });
+}
+function renderPick() {
+  const vis = rows.filter(r => opts.cats.has(r.cat) && casa(r)).sort((a, b) => natural(a.sku, b.sku));
+  $('o-pick').innerHTML = vis.map(r => `<label class="pk${r.on ? '' : ' off'}"><input type="checkbox" data-pk="${esc(r.key)}" ${r.on ? 'checked' : ''}><img src="${esc(r.img)}" alt="" loading="lazy"><span><b>${esc(r.sku)}</b>${esc(r.nome)}</span></label>`).join('') || '<p class="hint">Marque uma categoria para ver as peças.</p>';
+  $('p-count').textContent = `${rows.filter(r => r.on).length} peças no catálogo`;
+}
 function render() {
-  const gs = groups().filter(g => opts.cats.has(g.name));
+  const gs = groups().map(g => ({ name: g.name, rows: g.rows.filter(r => r.on) })).filter(g => g.rows.length);
   const total = gs.reduce((t, g) => t + g.rows.length, 0);
   const body = gs.map(g => `<section class="cat"><h3>${esc(g.name)}<small>${g.rows.length} ITENS</small></h3>${opts.layout === 'table'
     ? `<table><tbody>${g.rows.map(r => `<tr><td class="t-ph"><img src="${esc(r.img)}" alt=""></td><td>${esc(r.sku)}</td><td><b>${esc(r.nome)}</b></td><td>${peso(r)}</td><td class="r">${preco(r)}</td></tr>`).join('')}</tbody></table>`
-    : `<div class="grid">${g.rows.map(r => `<article class="card"><div class="ph"><img src="${esc(r.img)}" alt=""></div><div class="info"><div class="ref">REF. ${esc(r.sku)}</div><h4>${esc(r.nome)}</h4><div class="meta">${preco(r)}</div><div class="meta">${peso(r)}</div></div></article>`).join('')}</div>`}</section>`).join('') || '<p class="empty">Marque as categorias que vão no catálogo.</p>';
+    : `<div class="grid">${g.rows.map(r => `<article class="card"><div class="ph"><img src="${esc(r.img)}" alt=""></div><div class="info"><div class="ref">REF. ${esc(r.sku)}</div><h4>${esc(r.nome)}</h4><div class="meta">${preco(r)}</div><div class="meta">${peso(r)}</div></div></article>`).join('')}</div>`}</section>`).join('') || '<p class="empty">Marque categorias ou busque um modelo (ex.: coração) para montar o catálogo.</p>';
   const agora = new Date().toLocaleDateString('pt-BR');
-  $('sheet').innerHTML = `<header class="cover"><div></div><div><h2>Abella <em>Joias</em></h2><p>Catálogo de joias no bruto · Limeira-SP</p></div></header>
+  $('sheet').innerHTML = `<header class="cover"><div></div><div><h2>Abella <em>Joias</em></h2><p>${esc(opts.title || 'Catálogo de joias no bruto · Limeira-SP')}</p></div></header>
     <p class="prep">${opts.customer ? `Preparado para <b>${esc(opts.customer)}</b> · ` : ''}Emitido em ${agora}</p>
     <div class="terms"><span>Sem pedido mínimo</span><span>Peças no bruto, sem banho</span><span>Envio para todo o Brasil</span>${opts.valid ? `<span>Preços válidos até ${opts.valid.split('-').reverse().join('/')}</span>` : ''}</div>${body}
     <footer class="foot"><span>Abella Joias${cfg.whatsapp ? ' · WhatsApp ' + esc(cfg.whatsapp) : ''}</span><span>abellajoias.com.br · @abellajoiasoficial</span></footer>`;
+  renderPick();
   const imgs = [...document.querySelectorAll('#sheet img')];
   const btn = $('btn-print'); btn.disabled = true;
   Promise.race([Promise.all(imgs.map(i => i.decode().catch(() => {}))), new Promise(ok => setTimeout(ok, 30000))]).then(() => {
@@ -103,16 +129,38 @@ async function init() {
     const original = individuais.length ? Math.min(...individuais) : Number(p.preco || p.price) || 0;
     const price = Number(window.descontoService?.calcularPrecoComDesconto?.({ ...p, id, preco: original, price: original, precoFinal: original })) || original;
     const foto = p.imagem || p.image || '';
-    return { sku: p.sku || p.codigo || '', nome: p.nome || p.name || '', cat: p.categoriaId || p.categoria || p.category || '', peso: Number(p.peso || p.weight) || 0, original, price, apartir: individuais.length > 0, img: foto ? window.resolverImagemFirebase(foto) : '' };
+    const tags = Array.isArray(p.tags) ? p.tags.join(' ') : (p.tags || p.palavrasChave || '');
+    return { key: id, sku: p.sku || p.codigo || '', nome: p.nome || p.name || '', cat: p.categoriaId || p.categoria || p.category || '', peso: Number(p.peso || p.weight) || 0, original, price, apartir: individuais.length > 0, img: foto ? window.resolverImagemFirebase(foto) : '', on: false,
+      txt: norm([p.nome || p.name, p.sku || p.codigo, p.descricao || p.description, tags].join(' ')) };
   }).filter(r => r.price > 0);
-  $('o-cats').innerHTML = groups().map(g => `<label class="chk"><input type="checkbox" data-cat="${esc(g.name)}"> ${esc(g.name)} (${g.rows.length})</label>`).join('');
+  $('o-cats').innerHTML = groups().map(g => `<label class="chk"><input type="checkbox" data-cat="${esc(g.id)}"> ${esc(g.name)} (<span data-cnt="${esc(g.id)}">${g.rows.length}</span>)</label>`).join('');
   render();
 }
 $('o-customer').oninput = e => { opts.customer = e.target.value.trim(); render(); };
+$('o-title').oninput = e => { opts.title = e.target.value.trim(); render(); };
 $('o-valid').onchange = e => { opts.valid = e.target.value; render(); };
 document.querySelectorAll('input[name="o-layout"]').forEach(r => r.onchange = () => { opts.layout = r.value; render(); });
 $('o-min').onchange = e => { opts.peso = e.target.checked; render(); };
-$('o-cats').onchange = e => { const c = e.target.closest('[data-cat]'); c.checked ? opts.cats.add(c.dataset.cat) : opts.cats.delete(c.dataset.cat); render(); };
+$('o-search').oninput = e => {
+  opts.termos = e.target.value.split(/[,;\n]/).map(t => raiz(norm(t.trim()))).filter(Boolean);
+  // com busca e nenhuma categoria marcada, marca sozinho as categorias que têm resultado
+  if (opts.termos.length && !opts.cats.size) {
+    rows.filter(casa).forEach(r => opts.cats.add(r.cat));
+    document.querySelectorAll('[data-cat]').forEach(c => c.checked = opts.cats.has(c.dataset.cat));
+  }
+  aplicarBusca(); atualizarContagens(); render();
+};
+$('o-cats').onchange = e => {
+  const c = e.target.closest('[data-cat]'); if (!c) return;
+  c.checked ? opts.cats.add(c.dataset.cat) : opts.cats.delete(c.dataset.cat);
+  aplicarBusca(new Set([c.dataset.cat])); render();
+};
+$('o-pick').onchange = e => {
+  const c = e.target.closest('[data-pk]'); if (!c) return;
+  rows.find(r => r.key === c.dataset.pk).on = c.checked; render();
+};
+$('p-all').onclick = () => { rows.forEach(r => { if (opts.cats.has(r.cat) && casa(r)) r.on = true; }); render(); };
+$('p-none').onclick = () => { rows.forEach(r => r.on = false); render(); };
 $('btn-print').onclick = () => window.print();
 init().catch(e => { console.error(e); $('o-status').textContent = 'Não foi possível carregar os produtos.'; });
-</script><script src="js/painel-voltar.js"></script></body></html>
+</script></body></html>
