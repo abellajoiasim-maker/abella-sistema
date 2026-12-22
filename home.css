@@ -1,0 +1,62 @@
+:root{--navy:#23384a;--navy-deep:#0d1b27;--gold:#b28a4b;--gold-light:#e0c27d;--cream:#fbf9f4;--sand:#f1ebde;--ink:#1c2631;--line:#e6e0d5}
+*{box-sizing:border-box}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.sec{padding:76px 0}.sec.tint{background:var(--sand)}.sec.center{text-align:center}
+.titulo{font:600 clamp(32px,4.2vw,48px)/1.1 'Cormorant Garamond',serif!important;color:var(--navy);margin:10px 0 14px}
+.titulo em{color:var(--gold)}
+.texto{color:#4a545c;font-size:16px;line-height:1.7;max-width:640px}.center .texto{margin-inline:auto}
+.botao{display:inline-flex;align-items:center;gap:10px;margin-top:22px;background:var(--navy);color:#fff;padding:16px 26px;font:600 12px/1 'Jost',sans-serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;box-shadow:0 8px 20px rgba(35,56,74,.28)}
+.botao:hover{background:var(--gold);color:#17130f}
+/* banner */
+.hero{position:relative;isolation:isolate;min-height:clamp(360px,44vw,540px);display:flex;align-items:center;background:var(--navy-deep) var(--hero-img,none) center right/cover no-repeat;color:#fff}
+.hero:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,17,26,.97) 0%,rgba(10,22,34,.9) 34%,rgba(10,22,34,.45) 60%,rgba(10,22,34,.1) 100%),radial-gradient(ellipse at 72% 50%,transparent 45%,rgba(4,10,16,.5) 100%)}
+.hero .wrap{width:100%}
+.hero .eyebrow{display:flex;align-items:center;gap:14px;color:var(--gold-light)}.hero .eyebrow:before{content:'';width:46px;height:1px;background:var(--gold-light)}
+.hero h1{margin:18px 0 14px;color:#fff;font-size:clamp(44px,6.4vw,84px)!important;line-height:1.02}
+.hero h1 em{display:block;color:var(--gold-light)}
+.hero p.sub{font-size:clamp(16px,1.6vw,20px);color:#f1ede3;margin:0;max-width:560px}
+/* faixa de benefícios */
+.beneficios{background:#fff;border-bottom:1px solid var(--line)}
+.beneficios .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
+.benef{display:flex;align-items:center;justify-content:center;gap:18px;padding:30px 12px;font:600 clamp(16px,1.8vw,20px)/1.3 'Jost',sans-serif;color:var(--navy)}
+.benef+.benef{border-left:1px solid var(--line)}
+.anel{flex:none;width:62px;height:62px;display:grid;place-items:center;border-radius:50%;border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#8a6a2f,#f6e3a8 30%,#b28a4b 55%,#fff1c4 75%,#8a6a2f) border-box;box-shadow:0 0 14px rgba(178,138,75,.25)}
+.anel svg{width:34px;height:34px}
+@media(max-width:760px){.beneficios .wrap{grid-template-columns:1fr}.benef{justify-content:flex-start;padding:16px 8px}.benef+.benef{border-left:0;border-top:1px solid var(--line)}}
+/* cartões em geral */
+.duo,.passos,.condicoes,.depoimentos{display:grid;gap:18px}
+.duo{grid-template-columns:1fr 1fr}.passos,.depoimentos{grid-template-columns:repeat(3,1fr)}.condicoes{grid-template-columns:repeat(3,1fr)}
+.cartao{background:#fff;border:1px solid var(--line);padding:30px;text-align:left}
+.cartao h3{margin:6px 0 8px;font-size:26px!important;color:var(--navy)}
+.cartao p{margin:0;color:#4a545c;font-size:15px;line-height:1.65}
+.cartao.destaque{border:2px solid var(--gold)}.cartao.suave{background:#f4f0e6}
+.fluxo{margin:28px 0 6px;font:italic 600 22px 'Cormorant Garamond',serif;color:var(--navy)}
+.nota{margin:8px auto 0;color:#5f666a;font-size:14px}
+/* coleções */
+.colecoes{display:grid;grid-template-columns:1fr 1.3fr;gap:48px;align-items:center}
+.apoio{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.apoio .cartao{padding:22px;min-height:150px}.apoio .cartao h3{font-size:22px!important}
+.apoio .azul{background:var(--navy);border-color:var(--navy)}.apoio .azul h3,.apoio .azul p{color:#fff}
+.apoio .areia{background:#d9c79c;border-color:#d9c79c}
+.apoio .ring{width:34px;height:34px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:13px}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin-top:40px}
+.cat-grid a{position:relative;aspect-ratio:1/1;overflow:hidden;background:var(--navy);display:flex;align-items:flex-end;color:#fff;text-decoration:none;border:1px solid var(--line)}
+.cat-grid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}.cat-grid a:hover img{transform:scale(1.05)}
+.cat-grid span{position:relative;width:100%;padding:36px 12px 14px;background:linear-gradient(transparent,rgba(0,0,0,.75));font:600 22px 'Cormorant Garamond',serif;text-align:center}
+/* passos e números */
+.num{font:italic 600 34px 'Cormorant Garamond',serif;color:var(--gold)}
+.aviso{margin-top:18px;padding:16px 20px;border-left:3px solid var(--gold);background:#f6f2e8;color:#4a545c;font-size:14px;text-align:left}
+.numeros{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid var(--line);margin-top:30px}
+.numeros div{padding:34px 12px}.numeros div+div{border-left:1px solid var(--line)}
+.numeros b{display:block;font:600 clamp(36px,4.4vw,52px) 'Cormorant Garamond',serif;color:var(--gold)}
+.numeros span{font-size:14px;color:#5f666a}
+/* vídeo com moldura */
+.escuro{background:var(--navy-deep);color:#fff}.escuro .titulo{color:#fff}.escuro .titulo em{color:var(--gold-light)}.escuro .texto{color:#d6d0c0}
+.video{display:grid;grid-template-columns:1fr 1.5fr;gap:48px;align-items:center}
+.lux{position:relative;padding:14px;background:linear-gradient(135deg,#8a6a2f,#f6e3a8 22%,#b28a4b 45%,#fff1c4 62%,#8a6a2f 85%,#d9bc78);box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 45px rgba(201,163,91,.25)}
+.lux-in{padding:10px;background:#0f0c09;border:1px solid #fbe9b0}.lux iframe{display:block;width:100%;aspect-ratio:16/9;border:1px solid var(--gold)}
+.lux i{position:absolute;width:34px;height:34px;border:2px solid #f6e3a8}
+.lux i:nth-of-type(1){top:-9px;left:-9px;border-width:2px 0 0 2px}.lux i:nth-of-type(2){top:-9px;right:-9px;border-width:2px 2px 0 0}.lux i:nth-of-type(3){bottom:-9px;left:-9px;border-width:0 0 2px 2px}.lux i:nth-of-type(4){bottom:-9px;right:-9px;border-width:0 2px 2px 0}
+.estrelas{color:var(--gold);letter-spacing:3px;margin:0 0 10px}.depoimentos .cartao p.autor{margin-top:14px;font-weight:700;font-size:13px;color:var(--navy)}
+@media(max-width:900px){.colecoes,.video{grid-template-columns:1fr;gap:30px}.duo,.passos,.depoimentos,.condicoes{grid-template-columns:1fr}.sec{padding:52px 0}.numeros{grid-template-columns:1fr}.numeros div+div{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:520px){.apoio{grid-template-columns:1fr}.hero:before{background:linear-gradient(180deg,rgba(8,17,26,.82),rgba(10,22,34,.7))}}

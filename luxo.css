@@ -1,31 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap');
-:root{--font-heading:'Cinzel',serif!important;--font-body:'Jost',sans-serif!important;--ouro:linear-gradient(135deg,#8a6a2f,#f6e3a8 25%,#b28a4b 50%,#fff1c4 70%,#8a6a2f)}
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@300;400;500;600;700&display=swap');
+:root{--font-heading:'Cormorant Garamond',serif!important;--font-body:'Jost',sans-serif!important}
 body{font-family:'Jost',sans-serif!important}
-h1,h2{font-family:'Cinzel',serif!important;font-weight:500!important;letter-spacing:.03em!important;text-transform:none}
-h3,.title,.brand-name,.cat-grid span{font-family:'Cinzel',serif!important;letter-spacing:.04em}
-h1 em,h2 em{font-family:'Cormorant Garamond',serif;font-style:italic;color:#a67c34;font-size:1.12em}
-.eyebrow{font-family:'Cinzel',serif!important;letter-spacing:.28em!important;color:#a67c34}
-.sec-head h2::after{content:'◆';display:block;margin-top:8px;font-size:11px;color:#b28a4b;text-shadow:-28px 0 0 #b28a4b55,28px 0 0 #b28a4b55}
-/* moldura dourada com filete interno */
-.box,.cat-grid a,.aurora-card,.promo-card,.promo-grid>a,.promo-row a{position:relative;border:3px solid transparent!important;border-radius:4px!important;background:linear-gradient(var(--fundo,#fffdf8),var(--fundo,#fffdf8)) padding-box,var(--ouro) border-box!important;box-shadow:0 14px 34px #5a431824;transition:transform .35s,box-shadow .35s}
-.box::after,.cat-grid a::after,.aurora-card::after,.promo-card::after,.promo-grid>a::after{content:'';position:absolute;inset:6px;border:1px solid #c9a35b99;pointer-events:none;z-index:2}
-.box{padding:34px 26px!important}
-.aurora-card{padding:9px!important}
-.cat-grid{gap:20px}
-@media(hover:hover){.box:hover,.cat-grid a:hover,.aurora-card:hover,.promo-card:hover{transform:translateY(-5px);box-shadow:0 24px 50px #5a431840}}
-#categorias+.sec .box h3{font-size:36px;color:#a67c34}
-@media(max-width:600px){.cat-grid{gap:12px}.box::after,.cat-grid a::after,.aurora-card::after{inset:4px}.aurora-card{padding:6px!important}}
-@media print{.aurora-card,.box{box-shadow:none}}
-
-/* faixa de vantagens */
-.promise-strip{min-height:130px!important;gap:clamp(24px,5vw,80px)!important;flex-wrap:wrap;padding:24px 20px!important}
-.promise-item{font-size:clamp(15px,1.5vw,19px)!important;gap:18px!important;color:#e9e3d3!important;line-height:1.4!important}
-.promise-item strong{display:block;font:600 clamp(18px,1.9vw,24px) 'Cinzel',serif;letter-spacing:.04em;color:#f6e3a8}
-.p-ring{flex:none;width:68px;height:68px;display:grid;place-items:center;border-radius:50%;border:2px solid transparent;background:linear-gradient(#17130f,#17130f) padding-box,linear-gradient(135deg,#8a6a2f,#f6e3a8 30%,#b28a4b 55%,#fff1c4 75%,#8a6a2f) border-box;box-shadow:0 0 18px #c9a35b40,inset 0 0 12px #c9a35b25}
-.p-ico{width:38px;height:38px}
-@media(max-width:700px){.promise-strip{flex-direction:column;align-items:flex-start!important;gap:16px!important;padding:22px 26px!important}.promise-divider{display:none}.p-ring{width:58px;height:58px}.p-ico{width:32px;height:32px}}
-/* categorias maiores e quadradas */
-.cat-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))!important;max-width:1180px;margin-inline:auto}
-.cat-grid a{aspect-ratio:1/1!important}
-.cat-grid span{font-size:clamp(20px,2vw,26px)!important}
-@media(max-width:600px){.cat-grid{grid-template-columns:1fr 1fr!important}.cat-grid span{font-size:16px!important}}
+h1,h2,h3{font-family:'Cormorant Garamond',serif!important;font-weight:600!important;letter-spacing:0!important}
+h1 em,h2 em{font-style:italic;color:#a67c34}
+.eyebrow{font-family:'Jost',sans-serif!important;letter-spacing:.28em!important;color:#a67c34;text-transform:uppercase;font-size:11px;font-weight:600}
+/* cartões do catálogo: moldura simples, sem linhas sobre o conteúdo */
+.aurora-card,.promo-card,.galv-card{background:#fff!important;border:1px solid #e6e0d5!important;border-radius:6px!important;box-shadow:0 6px 18px rgba(28,38,49,.06)!important;transition:border-color .25s,box-shadow .25s,transform .25s}
+@media(hover:hover){.aurora-card:hover,.promo-card:hover,.galv-card:hover{border-color:#b28a4b!important;box-shadow:0 14px 30px rgba(28,38,49,.14)!important;transform:translateY(-3px)}}
+@media print{.aurora-card{box-shadow:none!important}}
