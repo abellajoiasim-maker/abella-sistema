@@ -16,3 +16,16 @@ h1 em,h2 em{font-family:'Cormorant Garamond',serif;font-style:italic;color:#a67c
 #categorias+.sec .box h3{font-size:36px;color:#a67c34}
 @media(max-width:600px){.cat-grid{gap:12px}.box::after,.cat-grid a::after,.aurora-card::after{inset:4px}.aurora-card{padding:6px!important}}
 @media print{.aurora-card,.box{box-shadow:none}}
+
+/* faixa de vantagens */
+.promise-strip{min-height:130px!important;gap:clamp(24px,5vw,80px)!important;flex-wrap:wrap;padding:24px 20px!important}
+.promise-item{font-size:clamp(15px,1.5vw,19px)!important;gap:18px!important;color:#e9e3d3!important;line-height:1.4!important}
+.promise-item strong{display:block;font:600 clamp(18px,1.9vw,24px) 'Cinzel',serif;letter-spacing:.04em;color:#f6e3a8}
+.p-ring{flex:none;width:68px;height:68px;display:grid;place-items:center;border-radius:50%;border:2px solid transparent;background:linear-gradient(#17130f,#17130f) padding-box,linear-gradient(135deg,#8a6a2f,#f6e3a8 30%,#b28a4b 55%,#fff1c4 75%,#8a6a2f) border-box;box-shadow:0 0 18px #c9a35b40,inset 0 0 12px #c9a35b25}
+.p-ico{width:38px;height:38px}
+@media(max-width:700px){.promise-strip{flex-direction:column;align-items:flex-start!important;gap:16px!important;padding:22px 26px!important}.promise-divider{display:none}.p-ring{width:58px;height:58px}.p-ico{width:32px;height:32px}}
+/* categorias maiores e quadradas */
+.cat-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))!important;max-width:1180px;margin-inline:auto}
+.cat-grid a{aspect-ratio:1/1!important}
+.cat-grid span{font-size:clamp(20px,2vw,26px)!important}
+@media(max-width:600px){.cat-grid{grid-template-columns:1fr 1fr!important}.cat-grid span{font-size:16px!important}}
