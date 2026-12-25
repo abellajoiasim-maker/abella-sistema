@@ -13,7 +13,7 @@
     }));
     const rapida = new URLSearchParams(location.search).get('modo') === 'rapida';
     const atual = rapida ? 'rapida' : /\/(index|subcategorias|produtos)\.html$|\/catalogo\/$/.test(location.pathname) ? 'completa' : '';
-    document.querySelector(`.ab-nav [data-modo="${atual}"]`)?.setAttribute('aria-current', 'page');
+    document.querySelectorAll(`[data-modo="${atual}"]`).forEach(el => el.setAttribute('aria-current', 'page'));
   };
   const logo = cfg => {
     const url = cfg.logoUrl || cfg.logo; if (!url) return;

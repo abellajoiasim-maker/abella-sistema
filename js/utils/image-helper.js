@@ -11,11 +11,11 @@ const ImageHelper = (() => {
     // ==========================================================
     // CONFIGURAÇÕES E CONSTANTES
     // ==========================================================
-    const PLACEHOLDER = 'https://via.placeholder.com/800x800/111111/caa85c?text=ABELLA';
+    const PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 400%22%3E%3Crect width=%22400%22 height=%22400%22 fill=%22%23f1ede6%22/%3E%3Cpath d=%22M200 140l45 45-45 75-45-75z%22 fill=%22none%22 stroke=%22%23caa85c%22 stroke-width=%226%22 stroke-linejoin=%22round%22/%3E%3Ctext x=%22200%22 y=%22320%22 text-anchor=%22middle%22 font-family=%22Georgia,serif%22 font-size=%2222%22 letter-spacing=%226%22 fill=%22%23b9a67a%22%3EABELLA%3C/text%3E%3C/svg%3E'; // embutido: via.placeholder.com foi descontinuado
     const FIREBASE_STORAGE_HOST = 'https://firebasestorage.googleapis.com/v0/b';
     const BUCKET_NAME = 'catalogo-abella-joias.firebasestorage.app';
     const STORAGE_ROOT = `gs://${BUCKET_NAME}/images`;
-    const CLOUD_FALLBACK = 'https://firebasestorage.googleapis.com/v0/b/catalogo-abella-joias.firebasestorage.app/o/images%2Flogo%2FInCollage_20250630_100544920-01.jpeg?alt=media';
+    const CLOUD_FALLBACK = 'data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 400%22%3E%3Crect width=%22400%22 height=%22400%22 fill=%22%23f1ede6%22/%3E%3Cpath d=%22M200 140l45 45-45 75-45-75z%22 fill=%22none%22 stroke=%22%23caa85c%22 stroke-width=%226%22 stroke-linejoin=%22round%22/%3E%3Ctext x=%22200%22 y=%22320%22 text-anchor=%22middle%22 font-family=%22Georgia,serif%22 font-size=%2222%22 letter-spacing=%226%22 fill=%22%23b9a67a%22%3EABELLA%3C/text%3E%3C/svg%3E'; // embutido: nunca depende de rede externa
 
     // ==========================================================
     // HELPERS INTERNOS DE SANITIZAÇÃO

@@ -41,10 +41,40 @@ body{background:var(--ab-cream)!important;color:var(--ab-ink)!important}
 .ab-zap{position:fixed;right:18px;bottom:18px;z-index:90;width:62px;height:62px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 10px 26px #0006}
 .ab-zap svg{width:34px;height:34px}
 html.modo-compra-rapida .ab-zap{bottom:104px}
-@media print{.ab-header,.ab-footer,.ab-zap,.ab-back-bar{display:none!important}}
+@media print{.ab-header,.ab-footer,.ab-zap,.ab-back-bar,.ab-modo,.ab-modo-switch{display:none!important}}
 /* ---------- botões e tipografia iguais aos da home ---------- */
 .aurora-btn{background:var(--ab-navy)!important;color:#fff!important;border:1px solid var(--ab-navy)!important;border-radius:0!important;font:600 12px/1 'Jost',sans-serif!important;letter-spacing:.1em!important;text-transform:uppercase!important}
 .aurora-btn:hover{background:var(--ab-gold)!important;border-color:var(--ab-gold)!important;color:#17130f!important}
 .aurora-btn--outline,.aurora-btn--ghost{background:transparent!important;color:var(--ab-navy)!important}
 .aurora-input,.aurora-select,input,select,textarea{font-family:'Jost',sans-serif}
 h1,h2,h3,.aurora-title{color:var(--ab-ink)}
+
+/* ---------- REVISÃO 2026-12-25: transições, foco e acessibilidade ---------- */
+html{scroll-behavior:smooth}
+::selection{background:var(--ab-gold);color:#17130f}
+button:not(:disabled){cursor:pointer}
+a,button,input,select,textarea{transition:color .2s ease,background-color .2s ease,border-color .2s ease,transform .15s ease}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ab-gold);outline-offset:2px}
+img{transition:opacity .25s ease}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+/* ---------- seletor de modo de compra (visível no conteúdo) ---------- */
+.ab-modo{max-width:1240px;margin:18px auto 0;padding:0 20px}
+.ab-modo-titulo{margin:0 0 10px;font:700 11px/1 'Jost',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--ab-gold)}
+.ab-modo-grupo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ab-modo-btn{display:block;text-decoration:none;background:#fff;border:2px solid var(--ab-line);border-radius:14px;padding:14px 18px;color:var(--ab-navy);box-shadow:0 4px 14px #1c26310d;transition:transform .15s ease,border-color .2s ease,background-color .2s ease}
+.ab-modo-btn strong{display:block;font:700 15px/1.2 'Jost',sans-serif}
+.ab-modo-btn span{display:block;margin-top:4px;font:400 12.5px/1.45 'Jost',sans-serif;color:var(--ab-muted)}
+.ab-modo-btn:hover{transform:translateY(-2px);border-color:var(--ab-gold)}
+.ab-modo-btn[aria-current="page"]{background:var(--ab-navy);border-color:var(--ab-navy)}
+.ab-modo-btn[aria-current="page"] strong{color:#fff}
+.ab-modo-btn[aria-current="page"] span{color:var(--ab-gold-light)}
+.ab-modo-switch{margin-top:var(--space-4)}
+@media(max-width:640px){.ab-modo-grupo{grid-template-columns:1fr}.ab-modo-btn strong{font-size:14px}}
+
+/* reforço: no produtos.html o seletor fica em largura total (não em pill) */
+.ab-modo-switch .ab-modo-btn{flex:1}
+.ab-modo-switch .ab-modo-btn strong{text-transform:none;letter-spacing:0}

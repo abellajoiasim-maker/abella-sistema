@@ -64,7 +64,7 @@
         if (typeof firebase.storage === 'function') {
             storage = firebase.storage();
         } else {
-            console.warn('[PMA V8] [Firebase Storage] Módulo Storage não disponível.');
+            console.debug('[PMA V8] [Firebase Storage] Módulo Storage não disponível (ok em páginas públicas).');
         }
     } catch (error) {
         console.error('[PMA V8] [Firebase Storage] Erro de instância:', error);
