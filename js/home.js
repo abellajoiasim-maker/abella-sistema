@@ -12,6 +12,14 @@
     foto.src = url;
   };
   ler('settings').then(cfg => banner(cfg.bannerHeroUrl ? img(cfg.bannerHeroUrl) : PADRAO)).catch(() => banner(PADRAO));
+  // Vídeo da home — editável pelo painel (Configurações > Vídeo da Página Inicial)
+  const PADRAO_VIDEO = '0nRX9RMpfx4';
+  const idDoLink = u => { const v = String(u || ''); const m = v.match(/[?&]v=([A-Za-z0-9_-]{6,})/) || v.match(/youtu\.be\/([A-Za-z0-9_-]{6,})/) || v.match(/embed\/([A-Za-z0-9_-]{6,})/) || v.match(/shorts\/([A-Za-z0-9_-]{6,})/); return m ? m[1] : (/^[A-Za-z0-9_-]{11}$/.test(v.trim()) ? v.trim() : ''); };
+  ler('settings').then(cfg => {
+    const id = cfg.videoYoutubeId || idDoLink(cfg.videoYoutubeUrl || cfg.videoYoutube) || PADRAO_VIDEO;
+    const f = document.querySelector('#video iframe');
+    if (f && id) f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0';
+  }).catch(() => {});
   ler('categories').then(cats => {
     const ativas = Object.entries(cats).filter(([, c]) => c && c.paused !== true).sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
     $('catGrid').innerHTML = ativas.map(([id, c]) => {
