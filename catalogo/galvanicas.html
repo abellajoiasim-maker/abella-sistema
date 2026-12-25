@@ -237,7 +237,7 @@
             .galv-card{ transition:none; }
         }
     </style>
-    <link rel="icon" href="https://cdn.jsdelivr.net/gh/abellajoiasim-maker/abella-joias-cdn@main/home/logo.webp" type="image/webp">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%2317130f%22/%3E%3Ctext x=%2232%22 y=%2245%22 font-family=%22Georgia,serif%22 font-size=%2234%22 fill=%22%23caa85c%22 text-anchor=%22middle%22%3EA%3C/text%3E%3C/svg%3E" type="image/svg+xml">
     <meta name="theme-color" content="#111111">
     <meta property="og:site_name" content="Abella Joias Atacado de Joias no Bruto">
     <meta property="og:locale" content="pt_BR">
@@ -258,7 +258,7 @@
         <p id="promoTexto" style="color: var(--color-primary); font-size:11px; letter-spacing:.2em; text-transform:uppercase; font-weight:700;"></p>
     </div>
 
-    <header class="ab-header"><div class="ab-header-in"><a class="ab-brand" href="../index.html" aria-label="Abella Joias Atacado de Joias no Bruto — página inicial"><span class="ab-logo" id="abellaLogoContainer"><span id="abellaLogoFallback">A</span><img id="abellaLogoImg" src="" alt="Abella Joias Atacado de Joias no Bruto" style="display:none"></span><span><span class="ab-name">Abella Joias</span><span class="ab-sub">Atacado de Joias no Bruto</span></span></a><nav class="ab-nav" aria-label="Principal"><a class="ab-home" href="../index.html">← Início</a><a class="ab-pill" href="index.html">Catálogo</a><a class="ab-pill" href="galvanicas.html" aria-current="page">Galvânicas</a></nav><a class="ab-cart" href="carrinho.html" aria-label="Abrir meu carrinho"><svg viewBox="0 0 448 512" aria-hidden="true"><path d="M160 112c0-35.3 28.7-64 64-64s64 28.7 64 64v48H160V112zm-48 48H48c-26.5 0-48 21.5-48 48V416c0 53 43 96 96 96H352c53 0 96-43 96-96V208c0-26.5-21.5-48-48-48H336V112C336 50.1 285.9 0 224 0S112 50.1 112 112v48zm24 48a24 24 0 1 1 0 48 24 24 0 1 1 0-48zm152 24a24 24 0 1 1 48 0 24 24 0 1 1 -48 0z"/></svg><span>Meu carrinho</span><b id="cart-count">0</b></a></div></header>
+    <header class="ab-header"><div class="ab-header-in"><a class="ab-brand" href="../index.html" aria-label="Abella Joias Atacado de Joias no Bruto — página inicial"><span class="ab-logo" id="abellaLogoContainer"><span id="abellaLogoFallback">A</span><img id="abellaLogoImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="Abella Joias Atacado de Joias no Bruto" style="display:none"></span><span><span class="ab-name">Abella Joias</span><span class="ab-sub">Atacado de Joias no Bruto</span></span></a><nav class="ab-nav" aria-label="Principal"><a class="ab-home" href="../index.html">← Início</a><a class="ab-pill" href="galvanicas.html" aria-current="page">Galvânicas</a></nav><a class="ab-cart" href="carrinho.html" aria-label="Abrir meu carrinho"><svg viewBox="0 0 448 512" aria-hidden="true"><path d="M160 112c0-35.3 28.7-64 64-64s64 28.7 64 64v48H160V112zm-48 48H48c-26.5 0-48 21.5-48 48V416c0 53 43 96 96 96H352c53 0 96-43 96-96V208c0-26.5-21.5-48-48-48H336V112C336 50.1 285.9 0 224 0S112 50.1 112 112v48zm24 48a24 24 0 1 1 0 48 24 24 0 1 1 0-48zm152 24a24 24 0 1 1 48 0 24 24 0 1 1 -48 0z"/></svg><span>Meu carrinho</span><b id="cart-count">0</b></a></div></header>
 
     <main class="aurora-container">
         <div id="breadcrumb-slot"></div>
@@ -326,7 +326,7 @@
             <div class="gold-banner">
                 <h3>Seja nosso Parceiro GOLD</h3>
                 <p>Tem uma galvânica em Limeira e quer atender clientes Abella Joias Atacado de Joias no Bruto? Fale com a gente e entre pra lista de parceiros credenciados.</p>
-                <a id="btnParceiroGold" class="aurora-btn aurora-btn--primary" href="#" target="_blank" rel="noopener">Quero ser Parceiro GOLD</a>
+                <a id="btnParceiroGold" class="aurora-btn aurora-btn--primary" href="#" target="_blank" rel="noopener" style="display:none;">Quero ser Parceiro GOLD</a>
             </div>
         </section>
     </main><footer class="ab-footer"><div class="ab-footer-in"><div><h4>Abella Joias Atacado de Joias no Bruto</h4><p>Fábrica de joias no bruto em Limeira-SP. Atendimento 100% online, sem loja física.</p></div><div><h4>Siga a Abella</h4><div class="ab-redes" data-redes></div></div></div><p class="ab-copy">© Abella Joias Atacado de Joias no Bruto</p></footer>
@@ -342,7 +342,8 @@
 
         // Breadcrumb no padrão do tema
         if (window.AuroraRender) {
-            document.getElementById('breadcrumb-slot').innerHTML = AuroraRender.breadcrumb([
+            const bcSlot = document.getElementById('breadcrumb-slot');
+            if (bcSlot) bcSlot.innerHTML = AuroraRender.breadcrumb([
                 { label: 'Home', href: 'index.html' },
                 { label: 'Galvânicas Parceiras' }
             ]);
@@ -367,14 +368,19 @@
                 }
 
                 if (cfg.bannerAtivo && cfg.bannerTexto) {
-                    document.getElementById('promoTexto').innerText = cfg.bannerTexto;
-                    document.getElementById('promo-banner').classList.remove('hidden');
+                    const promoTxt = document.getElementById('promoTexto');
+                    const promoBar = document.getElementById('promo-banner');
+                    if (promoTxt) promoTxt.innerText = cfg.bannerTexto;
+                    if (promoBar) promoBar.classList.remove('hidden');
                 }
 
                 if (cfg.whatsapp) {
                     const num = String(cfg.whatsapp).replace(/\D/g, '');
-                    document.getElementById('btnParceiroGold').href =
-                        `https://wa.me/${num}?text=${encodeURIComponent('Olá, tenho interesse em ser Parceiro GOLD Abella Joias Atacado de Joias no Bruto.')}`;
+                    const btnGold = document.getElementById('btnParceiroGold');
+                    if (btnGold) {
+                        btnGold.href = `https://wa.me/${num}?text=${encodeURIComponent('Olá, tenho interesse em ser Parceiro GOLD Abella Joias Atacado de Joias no Bruto.')}`;
+                        btnGold.style.display = '';
+                    }
                 }
             } catch (e) {
                 console.warn('[galvanicas.html] Erro ao carregar settings:', e);
@@ -392,10 +398,10 @@
 
                 const ativos = lista.filter(g => g.active !== false);
 
-                loading.style.display = 'none';
-                grid.style.display = 'grid';
+                if (loading) loading.style.display = 'none';
+                if (grid) grid.style.display = 'grid';
 
-                document.getElementById('statTotal').innerText = ativos.length;
+                const statEl = document.getElementById('statTotal'); if (statEl) statEl.innerText = ativos.length;
 
                 if (ativos.length === 0) {
                     grid.innerHTML = `<div class="galv-empty"><span>◆</span>Nenhuma galvânica parceira cadastrada no momento. Volte em breve!</div>`;
@@ -416,7 +422,7 @@
                             <div class="galv-card-top">
                                 <div class="galv-card-logo" style="flex:1;">
                                     ${logo
-                                        ? `<img src="${logo}" alt="${nome} — galvânica parceira para banho de folheados Abella Joias Atacado de Joias no Bruto" loading="lazy" onerror="this.parentElement.innerHTML='<span class=\\'fallback\\'>${nome.charAt(0)}</span>'">`
+                                        ? `<img src="${logo}" alt="${nome} — galvânica parceira para banho de folheados Abella Joias Atacado de Joias no Bruto" loading="lazy" onerror="this.onerror=null;if(this.parentElement)this.parentElement.innerHTML='<span class=\\'fallback\\'>${nome.charAt(0)}</span>'">`
                                         : `<span class="fallback">${nome.charAt(0)}</span>`
                                     }
                                 </div>
@@ -443,7 +449,7 @@
 
             } catch (e) {
                 console.error('[galvanicas.html] Erro ao carregar galvânicas:', e);
-                loading.innerText = '⚠️ Não foi possível carregar os parceiros agora.';
+                if (loading) loading.innerText = '⚠️ Não foi possível carregar os parceiros agora.';
             }
         }
 

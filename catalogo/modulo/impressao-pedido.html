@@ -304,7 +304,7 @@
         // de download antes de virar um <img src>). Sem isso, a imagem cai
         // sempre no placeholder genérico.
         const resolverImgLocal = (url) => {
-            if (!url) return 'https://placehold.co/200';
+            if (!url) return '../../assets/placeholder.svg';
             return (typeof resolverImagemFirebase === 'function') ? resolverImagemFirebase(url) : url;
         };
 
@@ -642,7 +642,7 @@
                             return `
                             <tr>
                                 <td class="py-1">
-                                    <img src="${resolverImgLocal(item.image || item.imagem)}" style="width:42px;height:42px;object-fit:cover;border:1px solid #e4e4e7;border-radius:6px;" onerror="this.src='https://placehold.co/100'">
+                                    <img src="${resolverImgLocal(item.image || item.imagem)}" style="width:42px;height:42px;object-fit:cover;border:1px solid #e4e4e7;border-radius:6px;" onerror="this.src='../../assets/placeholder.svg'">
                                 </td>
                                 <td class="font-mono text-zinc-600">${esc(item.sku || '-')}</td>
                                 <td class="uppercase font-medium">${esc(item.nome || item.name || '-')}${variacaoLabel(item)}</td>
@@ -714,7 +714,7 @@
                         return `
                         <div class="border border-zinc-300 rounded-lg overflow-hidden bg-white flex flex-col justify-between text-[10px] break-inside-avoid shadow-sm">
                             <div class="h-24 bg-zinc-50 border-b border-zinc-100 overflow-hidden relative">
-                                <img src="${resolverImgLocal(item.image || item.imagem)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/200'">
+                                <img src="${resolverImgLocal(item.image || item.imagem)}" class="w-full h-full object-cover" onerror="this.src='../../assets/placeholder.svg'">
                                 <span class="absolute top-1 right-1 bg-black text-white px-1.5 py-0.5 rounded text-[10px] font-black shadow-md">${qtd}x</span>
                             </div>
                             <div class="p-1.5 flex flex-col flex-1 justify-between bg-white">

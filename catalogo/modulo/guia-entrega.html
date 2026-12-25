@@ -261,11 +261,11 @@
         <div class="guia-print">
             <div class="top-row">
                 <div class="logo-area">
-                    <img id="logo-view" src="https://cdn-icons-png.flaticon.com/512/4144/4144455.png">
+                    <img id="logo-view" src="../../assets/placeholder.svg" alt="Logo da loja">
                 </div>
                 <div class="qr-area">
                     <div class="qr-frame">
-                        <img id="qr-view" src="https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg">
+                        <img id="qr-view" src="../../assets/placeholder.svg" alt="QR Code da loja (envie o arquivo do QR)">
                     </div>
                     <div class="qr-label">NOSSO SITE</div>
                 </div>
@@ -274,7 +274,7 @@
                     <span class="brand-subtitle">ATACADO DE JOIAS NO BRUTO</span>
                     <div class="brand-site">www.abellajoias.com.br</div>
                     <div class="brand-whatsapp">
-                        <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" width="14" style="display:inline; vertical-align:middle; margin-right:4px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="#25D366" style="display:inline;vertical-align:middle;margin-right:4px" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.29-.418.68-.611.85-.215.19-.45.21-.69.1-.179-.081-.584-.21-1.11-.68a41.54 41.54 0 0 1-1.085-1.293c-.09-.14-.06-.22.045-.33.096-.1.215-.22.322-.33.107-.11.14-.18.21-.3.07-.12.035-.22-.016-.31-.05-.09-.45-1.09-.617-1.49-.162-.39-.326-.337-.45-.343-.116-.006-.25-.006-.383-.006a.736.736 0 0 0-.533.22c-.185.185-.707.69-.707 1.68 0 .99.72 1.95.82 2.08.1.13 1.41 2.16 3.43 3.03.48.21.855.33 1.148.42.483.15.922.13 1.27.08.387-.06 1.187-.48 1.354-.95.167-.47.167-.87.117-1.02-.05-.15-.18-.25-.38-.42-.19-.16-.97-.72-1.12-.8zM12.05 21.79a9.87 9.87 0 0 1-5.03-1.38l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.437-9.884 9.885-9.884 5.448 0 9.884 4.434 9.884 9.884 0 5.45-4.436 9.885-9.885 9.885m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413"/></svg>
                         19 98820-7658
                     </div>
                 </div>
@@ -347,22 +347,23 @@
                 'in-cidade-entrega': 'out-cidade-entrega'
             };
             for (const [inId, outId] of Object.entries(mappings)) {
-                const val = document.getElementById(inId).value;
+                const val = document.getElementById(inId)?.value || '';
                 // A cidade de entrega mantém "Limeira - SP" como padrão visual
                 // quando o campo estiver vazio (guia avulsa preenchida na mão).
                 const fallback = outId === 'out-cidade-entrega' ? 'Limeira - SP' : '-';
-                document.getElementById(outId).innerText = val && val.trim() !== '' ? val : fallback;
+                const outEl = document.getElementById(outId); if (outEl) outEl.innerText = val && val.trim() !== '' ? val : fallback;
             }
         }
 
         // Função de Impressão Direta
-        document.getElementById('btn-print').addEventListener('click', function() {
+        document.getElementById('btn-print')?.addEventListener('click', function() {
             sync();
 
             const printContent = document.getElementById('print-area').innerHTML;
             const styles = document.head.innerHTML;
 
             const printWindow = window.open('', '_blank', 'width=800,height=600');
+            if (!printWindow) { alert('Permita pop-ups no navegador para imprimir a guia.'); return; }
 
             printWindow.document.open();
             printWindow.document.write(`
@@ -378,15 +379,10 @@
                 </head>
                 <body>
                     ${printContent}
-                    <script>
-                        window.onload = function() {
-                            window.print();
-                        };
-                    <\/script>
-                <script src="js/painel-voltar.js"></script></body>
-                </html>
+                    <!-- impressão via setTimeout após document.close() -->
             `);
             printWindow.document.close();
+            setTimeout(() => { try { printWindow.focus(); printWindow.print(); } catch (e) {} }, 300);
         });
 
         // ================================================================

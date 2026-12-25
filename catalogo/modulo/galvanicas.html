@@ -255,7 +255,7 @@
                 preview.innerHTML = '<span class="text-zinc-400 text-[9px] text-center px-1">SEM LOGO</span>';
                 return;
             }
-            preview.innerHTML = `<img src="${url}" class="w-full h-full object-contain p-1" onerror="this.parentElement.innerHTML='<span class=\\'text-rose-400 text-[9px] text-center px-1\\'>URL INVÁLIDA</span>'">`;
+            preview.innerHTML = `<img src="${url}" class="w-full h-full object-contain p-1" onerror="this.onerror=null;if(this.parentElement)this.parentElement.innerHTML='<span class=\\'text-rose-400 text-[9px] text-center px-1\\'>URL INVÁLIDA</span>'">`;
         }
 
         function limparFormulario() {
@@ -305,7 +305,7 @@
                         <div class="flex items-center gap-3 flex-1 min-w-0">
                             <div class="w-11 h-11 rounded-lg bg-white border border-zinc-800 flex items-center justify-center overflow-hidden shrink-0">
                                 ${logo
-                                    ? `<img src="${logo}" class="w-full h-full object-contain p-0.5" onerror="this.parentElement.innerHTML='<span class=\\'text-zinc-400 text-[8px]\\'>—</span>'">`
+                                    ? `<img src="${logo}" class="w-full h-full object-contain p-0.5" onerror="this.onerror=null;if(this.parentElement)this.parentElement.innerHTML='<span class=\\'text-zinc-400 text-[8px]\\'>—</span>'">`
                                     : `<span class="text-zinc-400 text-[8px]">SEM LOGO</span>`
                                 }
                             </div>

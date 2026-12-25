@@ -13,8 +13,8 @@
         WHATSAPP_FALLBACK: '5519999999999'
     };
 
-    const FALLBACK_IMG = 'https://cdn.jsdelivr.net/gh/abellajoiasim-maker/abella-joias-cdn@main/settings/placeholder.webp';
-    const LOGO_IMG = 'https://cdn.jsdelivr.net/gh/abellajoiasim-maker/abella-joias-cdn@main/home/logo.webp';
+    const FALLBACK_IMG = 'data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 400%22%3E%3Crect width=%22400%22 height=%22400%22 fill=%22%23f1ede6%22/%3E%3Cpath d=%22M200 140l45 45-45 75-45-75z%22 fill=%22none%22 stroke=%22%23caa85c%22 stroke-width=%226%22 stroke-linejoin=%22round%22/%3E%3Ctext x=%22200%22 y=%22320%22 text-anchor=%22middle%22 font-family=%22Georgia,serif%22 font-size=%2222%22 letter-spacing=%226%22 fill=%22%23b9a67a%22%3EABELLA%3C/text%3E%3C/svg%3E';
+    const LOGO_IMG = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%2317130f%22/%3E%3Ctext x=%2232%22 y=%2245%22 font-family=%22Georgia,serif%22 font-size=%2234%22 fill=%22%23caa85c%22 text-anchor=%22middle%22%3EA%3C/text%3E%3C/svg%3E';
 
     // Cache de configurações do Firebase
     let _configCache = null;

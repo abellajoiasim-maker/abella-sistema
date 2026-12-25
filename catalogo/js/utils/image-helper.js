@@ -43,7 +43,7 @@
     // Pastas que existem no repositório do CDN.
     const PASTAS_CDN = ['products', 'categories', 'subcategorias', 'home', 'settings'];
 
-    const PLACEHOLDER = `${CDN_BASE}/settings/placeholder.webp`;
+    const PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 400%22%3E%3Crect width=%22400%22 height=%22400%22 fill=%22%23f1ede6%22/%3E%3Cpath d=%22M200 140l45 45-45 75-45-75z%22 fill=%22none%22 stroke=%22%23caa85c%22 stroke-width=%226%22 stroke-linejoin=%22round%22/%3E%3Ctext x=%22200%22 y=%22320%22 text-anchor=%22middle%22 font-family=%22Georgia,serif%22 font-size=%2222%22 letter-spacing=%226%22 fill=%22%23b9a67a%22%3EABELLA%3C/text%3E%3C/svg%3E'; // local embutido: o placeholder.webp do CDN retornava 404
     const CLOUD_FALLBACK = PLACEHOLDER;
 
     // Último recurso: não depende de rede nem do CDN.
