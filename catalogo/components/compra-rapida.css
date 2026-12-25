@@ -1,34 +1,7 @@
 /* Camada visual da compra rápida; não modifica o tema do modo completo. */
-#modo-compra-switch {
-    display: flex;
-    width: min(100%, 460px);
-    margin: var(--space-5) auto var(--space-4);
-    padding: 4px;
-    gap: 4px;
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    background: var(--color-surface);
-}
-#modo-compra-switch a {
-    flex: 1;
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 999px;
-    padding: 10px 14px;
-    color: var(--color-secondary);
-    text-align: center;
-    text-decoration: none;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: .05em;
-    text-transform: uppercase;
-}
-#modo-compra-switch a[aria-current="page"] {
-    color: #17130d;
-    background: var(--color-primary, #d7b56d);
-}
+/* Seletor de modo de compra: layout em cards definido em shell.css (.ab-modo-*).
+   As regras antigas em formato pill foram removidas na revisão de 2026-12-25. */
+#modo-compra-switch a:focus-visible { outline: 2px solid var(--ab-gold); outline-offset: 2px; }
 #quick-buy-navigation,
 #quick-buy-search-submit,
 #quick-cart-bar { display: none; }
@@ -202,10 +175,8 @@ html.modo-compra-rapida .aurora-header { z-index: 81; }
     html.modo-compra-rapida .quick-buy-search-row { width: 100%; margin-top: 8px; gap: 6px; }
     html.modo-compra-rapida .quick-buy-search-field input { min-height: 46px; padding-left: 40px !important; font-size: 14px; }
     html.modo-compra-rapida #quick-buy-search-submit { min-height: 46px; padding: 9px 13px; border-radius: var(--radius-md); }
-    #modo-compra-switch { margin-top: var(--space-3); }
-    #modo-compra-switch a { font-size: 10px; padding-inline: 8px; }
-    html.modo-compra-rapida #modo-compra-switch { width: 100%; margin: 4px auto 0; }
-    html.modo-compra-rapida #modo-compra-switch a { min-height: 42px; }
+    /* seletor usa .ab-modo-* (shell.css) */
+    html.modo-compra-rapida #modo-compra-switch { width: 100%; }
     html.modo-compra-rapida #quick-buy-navigation { margin: 8px 0 12px; padding: 12px; }
     .quick-buy-category-row { grid-template-columns: 1fr; gap: 8px; }
     html.modo-compra-rapida #quick-buy-category { min-height: 44px; }
